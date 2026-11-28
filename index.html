@@ -149,6 +149,7 @@ a.tel{color:var(--pri);text-decoration:none}
     <div class="logo">JS</div>
     <h1>1C Savdo Nazorat &amp; Reviziya</h1>
     <p class="sub">JIZZAX SAVDO — boshqaruvchi paneli</p>
+    <div id="cloudNote" class="alert info hidden" style="margin:-8px 0 14px">☁️ Umumiy baza: kompyuter va telefonda bir xil login va bir xil ma'lumotlar.</div>
     <form id="loginForm" autocomplete="on">
       <div class="f" style="margin-bottom:10px"><label for="lgUser">Login</label>
         <input type="text" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
@@ -157,6 +158,21 @@ a.tel{color:var(--pri);text-decoration:none}
       <button class="btn wide" type="submit">Kirish</button>
     </form>
     <div id="loginErr" class="alert err hidden"></div>
+    <p style="text-align:center;margin:12px 0 0"><a href="#" id="forgotLink" class="tel" style="font-size:13px">Login yoki parolni unutdingizmi?</a></p>
+    <div id="recPanel" class="hidden" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+      <div id="recTgBox">
+        <p class="hint" style="margin:0 0 8px">📨 Tiklash kodi shaxsiy Telegram botingizga yuboriladi.</p>
+        <button class="btn sec wide" id="recSendCode" type="button">Telegramga kod yuborish</button>
+      </div>
+      <div class="f" style="margin-top:10px"><label for="recCode">Telegramdagi kod yoki tiklash kaliti</label>
+        <input type="text" id="recCode" placeholder="123456 yoki JS-XXXX-XXXX-XXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"></div>
+      <div class="f" style="margin-top:8px"><label for="recUser">Yangi login</label><input type="text" id="recUser" autocapitalize="none" spellcheck="false" autocomplete="username"></div>
+      <div class="f" style="margin-top:8px"><label for="recPass">Yangi parol</label><input type="password" id="recPass" autocomplete="new-password"></div>
+      <div class="f" style="margin-top:8px"><label for="recPass2">Yangi parol (takror)</label><input type="password" id="recPass2" autocomplete="new-password"></div>
+      <button class="btn ok wide" id="recApply" type="button" style="margin-top:10px">Parolni tiklash</button>
+      <div id="recMsg" class="alert hidden"></div>
+      <p class="hint" id="recNoWay" style="margin-top:10px"></p>
+    </div>
     <div id="loginStoreNote" class="alert warn hidden">Brauzer xotirasi (localStorage) bloklangan — ilova vaqtinchalik xotirada ishlaydi. Sahifa yopilsa ma'lumotlar o'chadi; Sozlamalar → Zaxira nusxadan foydalaning.</div>
   </div>
 </section>
@@ -451,11 +467,22 @@ a.tel{color:var(--pri);text-decoration:none}
     </div>
     <div class="card">
       <h2>🔐 Kirish ma'lumotlari</h2>
+      <div id="credCloud" class="alert info hidden" style="margin:0">☁️ Umumiy baza rejimi: login va parol <b>Cloudflare</b>da saqlanadi va barcha qurilmalarda bir xil.<br>O'zgartirish: <b>dash.cloudflare.com → Workers &amp; Pages → loyihangiz → Settings → Variables and Secrets</b> → ADMIN_USER / ADMIN_PASS → Save, keyin <b>Deployments → Retry deployment</b>. Barcha qurilmalarda qayta kirish so'raladi.</div>
+      <div id="credLocal">
       <div class="f"><label for="newUser">Login</label><input type="text" id="newUser" autocapitalize="none" spellcheck="false"></div>
       <div class="f" style="margin-top:8px"><label for="newPass">Yangi parol</label><input type="password" id="newPass" autocomplete="new-password"></div>
       <div class="f" style="margin-top:8px"><label for="newPass2">Yangi parol (takror)</label><input type="password" id="newPass2" autocomplete="new-password"></div>
       <button class="btn" id="saveCredBtn" type="button" style="margin-top:10px">Saqlash</button>
       <p class="hint">Login va parol faqat shu brauzerda saqlanadi — har bir qurilmada (telefon, kompyuter) alohida o'zgartiring.</p>
+      <h3>🗝️ Tiklash kaliti</h3>
+      <p class="hint" style="margin:0 0 8px">Parol esdan chiqsa, kirish oynasidagi "Login yoki parolni unutdingizmi?" orqali shu kalit (yoki Telegram kodi) bilan yangi parol qo'yasiz. Kalitni daftarga yozib yoki Telegramingizga yuborib saqlang.</p>
+      <div class="f"><input type="text" id="recKeyView" readonly class="mono" placeholder="Hali yaratilmagan"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sec" id="recKeyGen" type="button">Kalit yaratish</button>
+        <button class="btn sec" id="recKeyCopy" type="button">📋 Nusxalash</button>
+        <button class="btn sec" id="recKeySend" type="button">📨 Telegramimga yuborish</button>
+      </div>
+      </div>
     </div>
   </div>
   <div class="card">
@@ -463,7 +490,7 @@ a.tel{color:var(--pri);text-decoration:none}
     <p id="storeInfo" class="hint" style="margin:0 0 10px"></p>
     <div class="row">
       <button class="btn sec" id="backupBtn" type="button">⬇️ Zaxira nusxa (.json)</button>
-      <label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Zaxiradan tiklash<input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></label>
+      <label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Zaxiradan qo'shish<input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></label>
       <button class="btn bad" id="wipeBtn" type="button">Barcha ma'lumotlarni o'chirish</button>
     </div>
   </div>
@@ -493,8 +520,25 @@ const Store = (function () {
     ls = window.localStorage;
   } catch (e) { ls = null; }
   let lastError = '';
+  let hook = null;
   return {
+    onChange(fn) { hook = fn; },
     persistent: () => !!ls,
+    getRaw(key) {
+      let raw = null;
+      if (ls) { try { raw = ls.getItem(PFX + key); } catch (e) { raw = null; } }
+      if (raw == null && Object.prototype.hasOwnProperty.call(mem, key)) raw = mem[key];
+      return raw;
+    },
+    setRaw(key, raw) {
+      mem[key] = raw;
+      if (ls) { try { ls.setItem(PFX + key, raw); } catch (e) { lastError = 'quota'; } }
+    },
+    keys() {
+      const set = new Set(Object.keys(mem));
+      if (ls) { try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PFX) === 0) set.add(k.slice(PFX.length)); } } catch (e) {} }
+      return [...set];
+    },
     lastError: () => lastError,
     get(key, fallback) {
       let raw = null;
@@ -507,13 +551,15 @@ const Store = (function () {
       let raw;
       try { raw = JSON.stringify(value); } catch (e) { return false; }
       mem[key] = raw;
+      if (hook) { try { hook(key, raw); } catch (e) {} }
       if (!ls) return true;
       try { ls.setItem(PFX + key, raw); lastError = ''; return true; }
-      catch (e) { lastError = 'quota'; return false; }
+      catch (e) { lastError = 'quota'; return !!hook && Cloud.mode === 'cloud'; }
     },
-    remove(key) {
+    remove(key, opts) {
       delete mem[key];
       if (ls) { try { ls.removeItem(PFX + key); } catch (e) {} }
+      if (hook && !(opts && opts.local)) { try { hook(key, null); } catch (e) {} }
     },
     usageKB() {
       let n = 0;
@@ -523,6 +569,75 @@ const Store = (function () {
     }
   };
 })();
+
+/* ---------------- Umumiy baza (Cloudflare KV) ---------------- */
+const SYNC_RE = /^(hidx|prices|reports|tg|h_\d{4}-\d{2}-\d{2})$/;
+const Cloud = {
+  mode: 'local', problems: [], token: null, pending: new Map(), timer: null,
+  flushing: false, again: false, lastPull: 0, state: 'ok', stateMsg: '',
+  async detect() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      const r = await fetch('/api/ping', { cache: 'no-store' });
+      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return;
+      const j = await r.json();
+      if (!j || !j.cloud) return;
+      this.mode = j.ok ? 'cloud' : 'setup'; this.problems = j.problems || [];
+    } catch (e) { /* server yo'q — mahalliy rejim */ }
+  },
+  async api(path, opts) {
+    opts = opts || {};
+    const h = Object.assign({}, opts.headers || {});
+    if (this.token) h.authorization = 'Bearer ' + this.token;
+    let r;
+    try { r = await fetch('/api/' + path, Object.assign({}, opts, { headers: h, cache: 'no-store' })); }
+    catch (e) { throw new Error('Internet yo\'q yoki server javob bermadi'); }
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401 && path !== 'login') { cloudAuthLost(); throw new Error('Sessiya tugadi — qayta kiring'); }
+    if (!r.ok) throw new Error(j.error || ('Server xatosi (HTTP ' + r.status + ')'));
+    return j;
+  },
+  queue(key, raw) {
+    if (this.mode !== 'cloud' || !this.token || !SYNC_RE.test(key)) return;
+    this.pending.set(key, raw);
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 600);
+    setSync('pending');
+  },
+  async flush() {
+    if (this.flushing) { this.again = true; return; }
+    this.flushing = true;
+    try {
+      while (this.pending.size) {
+        const [k, raw] = this.pending.entries().next().value;
+        this.pending.delete(k);
+        try {
+          if (raw == null) await this.api('d/' + encodeURIComponent(k), { method: 'DELETE' });
+          else await this.api('d/' + encodeURIComponent(k), { method: 'PUT', body: raw, headers: { 'content-type': 'application/json' } });
+        } catch (e) { if (!this.pending.has(k)) this.pending.set(k, raw); throw e; }
+      }
+      setSync('ok');
+    } catch (e) {
+      setSync('err', e.message);
+      clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 15000);
+    } finally {
+      this.flushing = false;
+      if (this.again) { this.again = false; this.flush(); }
+    }
+  },
+  async pull() {
+    const j = await this.api('all');
+    const data = j.data || {};
+    Store.keys().filter(k => SYNC_RE.test(k) && !(k in data) && !this.pending.has(k)).forEach(k => Store.remove(k, { local: true }));
+    Object.keys(data).forEach(k => { if (!this.pending.has(k) && data[k] != null) Store.setRaw(k, data[k]); });
+    this.lastPull = Date.now();
+    return Object.keys(data).length;
+  }
+};
+Store.onChange((k, raw) => Cloud.queue(k, raw));
+function setSync(st, msg) {
+  Cloud.state = st; Cloud.stateMsg = msg || '';
+  if (typeof updateStoreBadge === 'function') updateStoreBadge();
+}
 
 /*PARSERS-START*/
 /* ---------------- Umumiy yordamchilar ---------------- */
@@ -1249,6 +1364,15 @@ function download(name, content, mime) {
 }
 function updateStoreBadge() {
   const b = $('storeBadge');
+  if (Cloud.mode === 'cloud') {
+    const m = { ok: ['badge-store', '☁️ Sinxron'], pending: ['badge-store', '☁️ Saqlanmoqda…'], err: ['badge-store mem', '⚠️ Sinxron emas'] }[Cloud.state] || ['badge-store', '☁️'];
+    b.className = m[0]; b.textContent = m[1]; b.title = Cloud.stateMsg || 'Umumiy baza (Cloudflare)';
+    const si0 = $('storeInfo');
+    if (si0) si0.textContent = 'Ma\'lumotlar umumiy bazada (Cloudflare KV) saqlanadi — kompyuter va telefonda bir xil. Holat: ' +
+      (Cloud.state === 'err' ? 'sinxron emas (' + Cloud.stateMsg + ') — internet tiklanganda o\'zi yuboriladi.' : Cloud.state === 'pending' ? 'saqlanmoqda…' : 'hammasi saqlangan.');
+    return;
+  }
+  b.title = '';
   if (Store.persistent()) { b.className = 'badge-store'; b.textContent = '💾 Saqlanadi'; }
   else { b.className = 'badge-store mem'; b.textContent = '⚠️ Vaqtinchalik xotira'; }
   const si = $('storeInfo');
@@ -1261,30 +1385,156 @@ function updateStoreBadge() {
    KIRISH
    ===================================================================== */
 function isDefaultCred() { return S.auth.user === DEFAULT_AUTH.user && S.auth.pass === DEFAULT_AUTH.pass; }
+function loginErr(msg) { const e = $('loginErr'); e.className = 'alert err'; e.textContent = msg; }
+async function cloudLogin(u, p) {
+  const btn = document.querySelector('#loginForm button[type=submit]'); btn.disabled = true; btn.textContent = '⏳ Kirilmoqda...';
+  try {
+    const j = await Cloud.api('login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user: normText(u), pass: p }) });
+    Cloud.token = j.token; Store.set('ctoken', j.token);
+    await cloudInitialSync();
+    enterApp();
+  } catch (e) { loginErr(e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Kirish'; }
+}
+function collectLocalDataset() {
+  const hidx = Store.get('hidx', []); const hist = {};
+  (Array.isArray(hidx) ? hidx : []).forEach(h => { if (h && h.date) hist[h.date] = Store.get('h_' + h.date, []); });
+  return { hidx: Array.isArray(hidx) ? hidx : [], hist, prices: Store.get('prices', {}), reports: Store.get('reports', []), tg: Store.get('tg', null) };
+}
+function reloadStateFromStore() {
+  S.hidx = Store.get('hidx', []); if (!Array.isArray(S.hidx)) S.hidx = [];
+  S.prices = Store.get('prices', {}); if (!S.prices || typeof S.prices !== 'object') S.prices = {};
+  S.reports = Store.get('reports', []); if (!Array.isArray(S.reports)) S.reports = [];
+  S.tg = Store.get('tg', { token: '', chatId: '' }) || { token: '', chatId: '' };
+  fixHidxTotals();
+  loadView(S.viewDate && histEntry(S.viewDate) ? S.viewDate : latestDate());
+}
+// Boshqa manba (qurilma xotirasi yoki zaxira fayl) ma'lumotlarini qo'shish — hech narsa o'chmaydi
+function mergeIncoming(inc) {
+  const r = { days: 0, reports: 0, prices: 0 };
+  (inc.hidx || []).forEach(h => {
+    if (!h || !h.date || histEntry(h.date)) return;
+    const rows = inc.hist && inc.hist[h.date];
+    if (!Array.isArray(rows) || !rows.length) return;
+    Store.set('h_' + h.date, rows); S.hidx.push(h); r.days++;
+  });
+  if (r.days) { S.hidx.sort((a, b) => a.date.localeCompare(b.date)); save('hidx'); fixHidxTotals(); }
+  const ids = new Set(S.reports.map(x => x.id));
+  (inc.reports || []).forEach(x => { if (x && x.id && !ids.has(x.id)) { S.reports.push(x); ids.add(x.id); r.reports++; } });
+  if (r.reports) save('reports');
+  Object.keys(inc.prices || {}).forEach(k => { if (!S.prices[k]) { S.prices[k] = inc.prices[k]; r.prices++; } });
+  if (r.prices) save('prices');
+  if ((!S.tg || !S.tg.token) && inc.tg && inc.tg.token) { S.tg = inc.tg; save('tg'); }
+  return r;
+}
+async function cloudInitialSync() {
+  const local = collectLocalDataset();
+  await Cloud.pull();
+  reloadStateFromStore();
+  if (!Store.get('cmerged', false)) {
+    const r = mergeIncoming(local);
+    Store.set('cmerged', true);
+    if (r.days || r.reports || r.prices) setTimeout(() => toast('Bu qurilmadagi ma\'lumotlar umumiy bazaga qo\'shildi: ' + r.days + ' kun, ' + r.reports + ' tekshiruv, ' + r.prices + ' narx', 'ok'), 500);
+  }
+}
+function cloudAuthLost() {
+  Cloud.token = null; Store.remove('ctoken');
+  if (!$('appView').classList.contains('hidden')) { logout(); loginErr('Sessiya tugadi (yoki parol o\'zgartirildi) — qayta kiring.'); }
+}
 function doLogin(u, p) {
+  if (Cloud.mode === 'setup') { loginErr('Server sozlanmagan: ' + Cloud.problems.join('; ') + '. Cloudflare → Pages loyiha → Settings bo\'limini tekshiring.'); return false; }
+  if (Cloud.mode === 'cloud') { cloudLogin(u, p); return false; }
   if (normText(u).toLowerCase() === String(S.auth.user).toLowerCase() && p === S.auth.pass) {
     Store.set('session', { at: Date.now() });
     enterApp();
     return true;
   }
-  const e = $('loginErr'); e.textContent = 'Login yoki parol noto\'g\'ri.'; e.classList.remove('hidden');
+  const e = $('loginErr'); e.className = 'alert err'; e.textContent = 'Login yoki parol noto\'g\'ri.';
   return false;
 }
 function enterApp() {
   $('loginView').classList.add('hidden');
   $('appView').classList.remove('hidden');
   $('lgPass').value = ''; $('lgUser').value = '';
-  $('loginErr').classList.add('hidden');
+  $('loginErr').classList.add('hidden'); $('loginErr').className = 'alert err hidden';
+  $('recPanel').classList.add('hidden');
   updateStoreBadge();
   refreshAll();
-  if (isDefaultCred()) setTimeout(() => toast('⚠️ Standart parol (admin123) ishlatilmoqda — Sozlamalar → Kirish ma\'lumotlari bo\'limida almashtiring', 'err'), 400);
+  if (Cloud.mode !== 'cloud' && isDefaultCred()) setTimeout(() => toast('⚠️ Standart parol (admin123) ishlatilmoqda — Sozlamalar → Kirish ma\'lumotlari bo\'limida almashtiring', 'err'), 400);
 }
 function logout() {
   Store.remove('session');
+  if (Cloud.mode === 'cloud') { Cloud.token = null; Store.remove('ctoken'); }
   $('appView').classList.add('hidden');
   $('loginView').classList.remove('hidden');
 }
 $('loginForm').addEventListener('submit', (e) => { e.preventDefault(); doLogin($('lgUser').value, $('lgPass').value); });
+
+/* ---- Parolni tiklash: Telegram kodi yoki tiklash kaliti ---- */
+let REC = { code: null, exp: 0, tries: 0 };
+function randDigits(n) { const a = new Uint32Array(n); (window.crypto || window.msCrypto).getRandomValues(a); return Array.from(a, x => x % 10).join(''); }
+function randKey() {
+  const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const a = new Uint32Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+  const ch = Array.from(a, x => AB[x % AB.length]).join('');
+  return 'JS-' + ch.slice(0, 4) + '-' + ch.slice(4, 8) + '-' + ch.slice(8, 12);
+}
+function normKey(k) { return String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function tgReady() { return !!(normText(S.tg.token) && normText(S.tg.chatId)); }
+function recShow(msg, type) { const m = $('recMsg'); m.className = 'alert ' + type; m.textContent = msg; }
+$('forgotLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (Cloud.mode === 'cloud' || Cloud.mode === 'setup') {
+    const el = $('loginErr'); el.className = 'alert info';
+    el.innerHTML = 'Login va parol Cloudflare hisobingizda saqlanadi:<br><b>dash.cloudflare.com → Workers &amp; Pages → loyihangiz → Settings → Variables and Secrets</b> → <b>ADMIN_USER</b> (login) va <b>ADMIN_PASS</b> (parol). U yerda ko\'rish yoki o\'zgartirish mumkin (o\'zgartirgach: Deployments → oxirgisi → <b>Retry deployment</b>). Cloudflare parolini unutsangiz — Cloudflare kirish oynasidagi "Forgot password" orqali emailingizga tiklanadi.';
+    return;
+  }
+  const p = $('recPanel'); p.classList.toggle('hidden');
+  $('recTgBox').classList.toggle('hidden', !tgReady());
+  const hasKey = !!Store.get('recKey', null);
+  $('recNoWay').textContent = (!tgReady() && !hasKey)
+    ? 'Bu brauzerda Telegram ham, tiklash kaliti ham sozlanmagan. Bunday holda: F12 → Application → Local Storage → bu sayt → "jsn1_auth" qatorini o\'chiring va sahifani yangilang — login admin / admin123 ga qaytadi (boshqa ma\'lumotlar o\'chmaydi).'
+    : (tgReady() ? '' : 'Telegram sozlanmagan — Sozlamalarda yaratilgan tiklash kalitini kiriting.');
+});
+$('recSendCode').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; btn.disabled = true;
+  try {
+    REC = { code: randDigits(6), exp: Date.now() + 10 * 60 * 1000, tries: 0 };
+    await tgApi('sendMessage', { chat_id: normText(S.tg.chatId), text: '🔐 JIZZAX SAVDO — parolni tiklash kodi: ' + REC.code + '\nKod 10 daqiqa amal qiladi. Agar siz so\'ramagan bo\'lsangiz, e\'tibor bermang.\n👤 Joriy login: ' + S.auth.user });
+    recShow('Kod Telegramingizga yuborildi (10 daqiqa amal qiladi). Joriy login ham xabarda bor.', 'ok');
+  } catch (err) { REC.code = null; recShow('❌ Kod yuborilmadi: ' + err.message, 'err'); }
+  finally { setTimeout(() => { btn.disabled = false; }, 20000); }
+});
+$('recApply').addEventListener('click', () => {
+  const inp = normText($('recCode').value), u = normText($('recUser').value), p = $('recPass').value, p2 = $('recPass2').value;
+  if (!inp) { recShow('Kod yoki tiklash kalitini kiriting', 'err'); return; }
+  let ok = false;
+  const key = Store.get('recKey', null);
+  if (key && normKey(inp) === normKey(key)) ok = true;
+  else if (REC.code && /^\d{6}$/.test(inp)) {
+    if (Date.now() > REC.exp) { recShow('Kod muddati tugagan — yangi kod so\'rang', 'err'); return; }
+    if (++REC.tries > 5) { REC.code = null; recShow('Urinishlar ko\'p — yangi kod so\'rang', 'err'); return; }
+    ok = inp === REC.code;
+  }
+  if (!ok) { recShow('Kod yoki kalit noto\'g\'ri', 'err'); return; }
+  if (!u) { recShow('Yangi loginni kiriting', 'err'); return; }
+  if (p.length < 4) { recShow('Parol kamida 4 belgi bo\'lsin', 'err'); return; }
+  if (p !== p2) { recShow('Parollar mos emas', 'err'); return; }
+  S.auth = { user: u, pass: p }; save('auth'); REC = { code: null, exp: 0, tries: 0 };
+  ['recCode', 'recUser', 'recPass', 'recPass2'].forEach(id => { $(id).value = ''; });
+  $('recPanel').classList.add('hidden');
+  const e = $('loginErr'); e.className = 'alert ok'; e.textContent = '✅ Yangi login va parol saqlandi. Endi ular bilan kiring.';
+  $('lgUser').value = u; $('lgPass').focus();
+});
+function renderRecKey() { const k = Store.get('recKey', null); $('recKeyView').value = k || ''; $('recKeyGen').textContent = k ? 'Yangi kalit yaratish' : 'Kalit yaratish'; }
+$('recKeyGen').addEventListener('click', () => {
+  if (Store.get('recKey', null) && !confirm('Yangi kalit yaratilsa, eskisi ishlamay qoladi. Davom etilsinmi?')) return;
+  Store.set('recKey', randKey()); renderRecKey(); toast('Tiklash kaliti yaratildi — uni xavfsiz joyga saqlang', 'ok');
+});
+$('recKeyCopy').addEventListener('click', () => { const k = Store.get('recKey', null); if (!k) { toast('Avval kalit yarating', 'err'); return; } copyText(k); });
+$('recKeySend').addEventListener('click', (e) => {
+  const k = Store.get('recKey', null); if (!k) { toast('Avval kalit yarating', 'err'); return; }
+  tgSend('🗝️ JIZZAX SAVDO — tiklash kaliti: ' + k + '\n👤 Login: ' + S.auth.user + '\nBu kalit bilan parol esdan chiqsa yangi parol qo\'yish mumkin. Hech kimga bermang.', e.currentTarget);
+});
 $('logoutBtn').addEventListener('click', logout);
 
 /* =====================================================================
@@ -2017,6 +2267,9 @@ $('repCopyBtn').addEventListener('click', () => { const t = reportText(); if (!t
 function loadSettings() {
   $('tgToken').value = S.tg.token || ''; $('tgChat').value = S.tg.chatId || '';
   $('newUser').value = S.auth.user; $('newPass').value = ''; $('newPass2').value = '';
+  renderRecKey();
+  $('credCloud').classList.toggle('hidden', Cloud.mode !== 'cloud');
+  $('credLocal').classList.toggle('hidden', Cloud.mode === 'cloud');
   updateStoreBadge();
 }
 function readTgInputs() { S.tg = { token: normText($('tgToken').value), chatId: normText($('tgChat').value) }; save('tg'); }
@@ -2063,24 +2316,21 @@ $('restoreFile').addEventListener('change', async (e) => {
   try {
     const d = JSON.parse(decodeBytes(new Uint8Array(await f.arrayBuffer())));
     if (!d || d.app !== 'jizzax-savdo-nazorat') throw new Error('Bu fayl ilova zaxirasi emas');
-    if (!confirm('Joriy ma\'lumotlar zaxiradagi bilan almashtirilsinmi?')) return;
-    S.hidx.forEach(h => Store.remove('h_' + h.date)); S.hidx = [];
-    if (Array.isArray(d.hidx) && d.hist) {
-      d.hidx.forEach(h => { if (h && h.date && Array.isArray(d.hist[h.date])) { Store.set('h_' + h.date, d.hist[h.date]); S.hidx.push(h); } });
-      S.hidx.sort((a, b) => a.date.localeCompare(b.date));
-    } else if (Array.isArray(d.clients) && d.clients.length) {
-      saveSnapshot(todayISO(), (d.meta && d.meta.file) || 'zaxira', d.clients.map(c => ({ name: c.name, phone: c.phone, debt: c.debt, overdue: c.overdue, days: c.days })));
+    if (!confirm('Zaxiradagi ma\'lumotlar joriy bazaga QO\'SHILSINMI? (Hech narsa o\'chmaydi: yo\'q kunlar, tekshiruvlar va narxlar qo\'shiladi; bir xil sanali kun bo\'lsa, joriysi qoladi.)')) return;
+    let inc = { hidx: d.hidx, hist: d.hist, prices: d.prices, reports: d.reports, tg: d.tg };
+    if (!(Array.isArray(d.hidx) && d.hist) && Array.isArray(d.clients) && d.clients.length) {
+      const dt = todayISO();
+      inc.hidx = [{ date: dt, file: (d.meta && d.meta.file) || 'zaxira', at: new Date().toLocaleString('ru-RU'), count: d.clients.length, debt: 0, over: 0 }];
+      inc.hist = { [dt]: d.clients.map(c => [c.name, c.phone, c.debt, c.overdue, c.days]) };
     }
-    save('hidx'); loadView(latestDate());
-    S.prices = d.prices && typeof d.prices === 'object' ? d.prices : {}; S.reports = Array.isArray(d.reports) ? d.reports : [];
-    if (d.tg) S.tg = d.tg;
-    ['prices', 'reports', 'tg'].forEach(save);
-    loadSettings(); refreshAll(); toast('Zaxiradan tiklandi ✅', 'ok');
+    const r = mergeIncoming(inc);
+    loadView(S.viewDate && histEntry(S.viewDate) ? S.viewDate : latestDate());
+    loadSettings(); refreshAll(); toast('Qo\'shildi ✅ ' + r.days + ' kun, ' + r.reports + ' tekshiruv, ' + r.prices + ' narx', 'ok');
   } catch (err) { toast('❌ ' + err.message, 'err'); }
   finally { e.target.value = ''; }
 });
 $('wipeBtn').addEventListener('click', () => {
-  if (!confirm('Barcha saqlangan kunlar (mijozlar ro\'yxatlari), narxlar, otchyotlar va Telegram sozlamalari o\'chirilsinmi? Bu amalni qaytarib bo\'lmaydi.')) return;
+  if (!confirm('Barcha saqlangan kunlar (mijozlar ro\'yxatlari), narxlar, otchyotlar va Telegram sozlamalari o\'chirilsinmi?' + (Cloud.mode === 'cloud' ? ' DIQQAT: umumiy bazadan — barcha qurilmalarda o\'chadi!' : '') + ' Bu amalni qaytarib bo\'lmaydi.')) return;
   S.hidx.forEach(h => Store.remove('h_' + h.date));
   S.hidx = []; S.prices = {}; S.reports = []; S.tg = { token: '', chatId: '' }; S.items = []; S.repSel.clear();
   ['hidx', 'clients', 'meta', 'prices', 'reports', 'tg'].forEach(k => Store.remove(k));
@@ -2091,7 +2341,10 @@ $('wipeBtn').addEventListener('click', () => {
 /* =====================================================================
    ISHGA TUSHIRISH
    ===================================================================== */
-(function init() {
+(async function init() {
+  await Cloud.detect();
+  if (Cloud.mode === 'cloud') $('cloudNote').classList.remove('hidden');
+  if (Cloud.mode === 'setup') { const n = $('cloudNote'); n.className = 'alert warn'; n.textContent = '⚠️ Server sozlanmagan: ' + Cloud.problems.join('; ') + '. Cloudflare → Pages loyiha → Settings.'; }
   // Eski versiyadan ko'chirish: bitta ro'yxat -> bugungi kun
   const oldClients = Store.get('clients', null);
   if (Array.isArray(oldClients) && oldClients.length && !S.hidx.length) {
@@ -2105,6 +2358,20 @@ $('wipeBtn').addEventListener('click', () => {
   $('auditDate').value = todayISO();
   $('repFrom').value = todayISO(); $('repTo').value = todayISO();
   if (!Store.persistent()) $('loginStoreNote').classList.remove('hidden');
+  if (Cloud.mode === 'cloud') {
+    Cloud.token = Store.get('ctoken', null);
+    if (Cloud.token) {
+      try { await cloudInitialSync(); enterApp(); }
+      catch (e) { if (Cloud.token) { enterApp(); setSync('err', e.message); toast('Internet yo\'q — oxirgi saqlangan ma\'lumotlar ko\'rsatilmoqda', 'err'); } }
+    }
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState !== 'visible' || !Cloud.token || Cloud.pending.size || Date.now() - Cloud.lastPull < 30000) return;
+      if ($('appView').classList.contains('hidden')) return;
+      try { await Cloud.pull(); reloadStateFromStore(); refreshAll(); setSync('ok'); } catch (e) {}
+    });
+    return;
+  }
+  if (Cloud.mode === 'setup') return;
   if (Store.get('session', null)) enterApp();
 })();
 </script>
