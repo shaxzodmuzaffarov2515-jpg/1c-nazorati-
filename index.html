@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f172a">
+<title>1C Savdo Nazorat &amp; Reviziya — JIZZAX SAVDO</title>
+<style>
+:root{
+  --bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --pri:#2563eb;--pri-d:#1d4ed8;--ok:#059669;--ok-bg:#ecfdf5;--bad:#dc2626;--bad-bg:#fef2f2;
+  --warn:#d97706;--warn-bg:#fffbeb;--r:12px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 12px}
+
+/* Login */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(140deg,#0f172a,#1e3a8a 55%,#0f172a)}
+.login .card{width:100%;max-width:380px;padding:26px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--pri);color:#fff;font-weight:800;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+.login h1{font-size:19px;margin:12px 0 2px}
+.login p.sub{margin:0 0 18px;color:var(--muted);font-size:13px}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;padding-top:env(safe-area-inset-top)}
+.topbar{display:flex;align-items:center;gap:10px;height:52px}
+.topbar .logo{width:34px;height:34px;font-size:14px;border-radius:10px}
+.brand{font-weight:700;font-size:15px;line-height:1.1}
+.brand small{display:block;font-weight:400;font-size:11px;color:#94a3b8}
+.spacer{flex:1}
+.badge-store{font-size:11px;padding:3px 8px;border-radius:99px;background:#1e293b;color:#cbd5e1;white-space:nowrap}
+.badge-store.mem{background:#78350f;color:#fde68a}
+.btn-logout{background:transparent;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;border:0;background:#1e293b;color:#cbd5e1;padding:8px 12px;border-radius:9px;cursor:pointer;font-size:13px;white-space:nowrap}
+nav.tabs button.on{background:var(--pri);color:#fff;font-weight:600}
+
+main{padding:14px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.card h3{font-size:13px;margin:12px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.hint{color:var(--muted);font-size:12px;margin:4px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.row>.f{flex:1 1 160px;min-width:0}
+.f label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin:0 0 4px;text-transform:uppercase;letter-spacing:.02em}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{
+  width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px;background:#fff;outline:none;min-height:40px}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+textarea{min-height:120px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.btn{border:1px solid transparent;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:600;font-size:13px;background:var(--pri);color:#fff;min-height:40px;white-space:nowrap}
+.btn:hover{background:var(--pri-d)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sec{background:#fff;color:var(--ink);border-color:#cbd5e1}
+.btn.sec:hover{background:#f8fafc}
+.btn.ok{background:var(--ok)}
+.btn.bad{background:var(--bad)}
+.btn.sm{padding:5px 9px;min-height:30px;font-size:12px;border-radius:7px}
+.btn.wide{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #cbd5e1;background:#fff;border-radius:99px;padding:6px 11px;cursor:pointer;font-size:12.5px}
+.chip.on{background:#eff6ff;border-color:var(--pri);color:var(--pri-d);font-weight:600}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none}
+.check input{width:18px;height:18px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.stat .v{font-size:18px;font-weight:700;margin-top:2px}
+.stat.bad .v{color:var(--bad)}.stat.ok .v{color:var(--ok)}
+
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);white-space:nowrap;position:sticky;top:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tr.total td{background:#f1f5f9;font-weight:700;border-top:2px solid #cbd5e1}
+.acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.red{color:var(--bad)}.green{color:var(--ok)}.mut{color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+
+.alert{padding:9px 12px;border-radius:9px;font-size:13px;margin-top:10px}
+.alert.ok{background:var(--ok-bg);color:#065f46;border:1px solid #a7f3d0}
+.alert.err{background:var(--bad-bg);color:#991b1b;border:1px solid #fecaca}
+.alert.info{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
+.alert.warn{background:var(--warn-bg);color:#92400e;border:1px solid #fde68a}
+
+.cinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.cinfo>div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.cinfo .k{font-size:11px;color:var(--muted)}.cinfo .v{font-weight:700;font-size:15px}
+
+.balance{border-radius:var(--r);padding:14px;margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);background:#f8fafc}
+.balance.ok{border-color:#6ee7b7;background:var(--ok-bg)}
+.balance.bad{border-color:#fca5a5;background:var(--bad-bg)}
+.balance .k{font-size:11px;color:var(--muted);text-transform:uppercase}
+.balance .v{font-size:17px;font-weight:800}
+.balance .st{font-size:18px;font-weight:900;letter-spacing:.04em;padding:8px 14px;border-radius:10px;text-align:center}
+.balance.ok .st{background:var(--ok);color:#fff}.balance.bad .st{background:var(--bad);color:#fff}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:99;box-shadow:0 10px 25px rgba(0,0,0,.25);max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.toast.err{background:#991b1b}.toast.ok{background:#065f46}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+a.tel{color:var(--pri);text-decoration:none}
+
+/* Phone layout */
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cinfo{gap:6px}.cinfo>div{padding:7px 8px}.cinfo .v{font-size:13.5px}.cinfo .k{font-size:10.5px}
+  .balance{grid-template-columns:1fr 1fr}
+  .balance .st{grid-column:1/-1}
+  .grid2{grid-template-columns:1fr}
+  .brand small{display:none}
+  /* Debts table becomes cards */
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards tr{border-bottom:1px solid var(--line);padding:8px 10px}
+  table.cards td{border:0;padding:2px 0;text-align:left!important;display:flex;justify-content:space-between;gap:10px}
+  table.cards td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:400}
+  table.cards td.nm{font-weight:700;font-size:14px;display:block}
+  table.cards td.nm::before{content:none}
+  table.cards td.acts-td{justify-content:flex-end;padding-top:6px}
+  table.cards td.acts-td::before{content:none}
+  table.cards tr.total td.nm::before{content:none}
+}
+@media (max-width:340px){.cinfo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="loginView" class="login">
+  <div class="card">
+    <div class="logo">JS</div>
+    <h1>1C Savdo Nazorat &amp; Reviziya</h1>
+    <p class="sub">JIZZAX SAVDO — boshqaruvchi paneli</p>
+    <form id="loginForm" autocomplete="on">
+      <div class="f" style="margin-bottom:10px"><label for="lgUser">Login</label>
+        <input type="text" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="f" style="margin-bottom:12px"><label for="lgPass">Parol</label>
+        <input type="password" id="lgPass" autocomplete="current-password"></div>
+      <button class="btn wide" type="submit">Kirish</button>
+    </form>
+    <button id="quickLoginBtn" class="btn sec wide" style="margin-top:8px" type="button">⚡ Tezkor kirish (admin / admin123)</button>
+    <div id="loginErr" class="alert err hidden"></div>
+    <div id="loginStoreNote" class="alert warn hidden">Brauzer xotirasi (localStorage) bloklangan — ilova vaqtinchalik xotirada ishlaydi. Sahifa yopilsa ma'lumotlar o'chadi; Sozlamalar → Zaxira nusxadan foydalaning.</div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="appView" class="hidden">
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="logo">JS</div>
+      <div class="brand">JIZZAX SAVDO<small>1C Savdo Nazorat &amp; Reviziya</small></div>
+      <div class="spacer"></div>
+      <span id="storeBadge" class="badge-store">💾 Saqlanadi</span>
+      <button class="btn-logout" id="logoutBtn" type="button">Chiqish</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="debts" class="on">📋 Qarzlar</button>
+      <button data-tab="audit">🔍 Tekshiruv</button>
+      <button data-tab="remind">🔔 Eslatmalar</button>
+      <button data-tab="prices">💲 Narxlar</button>
+      <button data-tab="report">📊 Otchyot</button>
+      <button data-tab="settings">⚙️ Sozlamalar</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ===== QARZLAR ===== -->
+<section id="tab-debts" class="tab">
+  <div class="card">
+    <h2>📥 1C:UNF qarzdorlik jadvalini yuklash</h2>
+    <div class="row">
+      <div class="f" style="flex:2 1 240px"><label for="debtFile">Fayl (.xls, .xlsx, .csv)</label>
+        <input type="file" id="debtFile" accept=".xls,.xlsx,.csv,.txt,.htm,.html,.xml,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></div>
+      <button class="btn sec" id="sampleClientsBtn" type="button">Namuna ma'lumot</button>
+    </div>
+    <p class="hint" id="debtMeta">Hali jadval yuklanmagan.</p>
+    <div id="debtStatus" class="alert hidden"></div>
+  </div>
+
+  <div class="stats" id="debtStats"></div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <div class="f" style="flex:2 1 220px"><label for="debtSearch">Qidiruv (ism yoki telefon)</label>
+        <input type="search" id="debtSearch" placeholder="Masalan: Ilhom yoki 9989..."></div>
+      <label class="check" style="padding-bottom:10px"><input type="checkbox" id="onlyOverdue"> Faqat prosrochka borlar</label>
+    </div>
+    <div class="chips" id="sortChips" style="margin-bottom:10px">
+      <button class="chip on" data-sort="std">Standart (1C)</button>
+      <button class="chip" data-sort="days">Prosrochka kuni ↓</button>
+      <button class="chip" data-sort="overdue">Prosrochka summasi ↓</button>
+      <button class="chip" data-sort="debt">Eng ko'p umumiy qarz ↓</button>
+    </div>
+    <div class="tbl-wrap"><table class="cards" id="debtTable">
+      <thead><tr><th>#</th><th>Mijoz</th><th>Telefon</th><th class="n">Umumiy qarz</th><th class="n">Prosrochka</th><th class="n">Kun</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ===== TEKSHIRUV ===== -->
+<section id="tab-audit" class="tab hidden">
+  <div class="card">
+    <h2>🔍 Do'kon tekshiruvi (reviziya)</h2>
+    <div class="row">
+      <div class="f"><label for="auditSearch">Mijozni qidirish</label>
+        <input type="search" id="auditSearch" placeholder="Ism yoki telefon..."></div>
+      <div class="f" style="flex:2 1 240px"><label for="auditClient">Mijoz</label>
+        <select id="auditClient"></select></div>
+      <div class="f" style="flex:0 1 160px"><label for="auditDate">Sana</label>
+        <input type="date" id="auditDate"></div>
+    </div>
+    <div id="auditClientInfo"></div>
+  </div>
+
+  <div class="card">
+    <h2>📱 Do'kondagi tovarlar</h2>
+    <div class="row">
+      <div class="f" style="flex:3 1 220px"><label for="itModel">Telefon modeli</label>
+        <input type="text" id="itModel" list="modelList" placeholder="Masalan: Redmi Note 17 6/256GB" autocomplete="off">
+        <datalist id="modelList"></datalist></div>
+      <div class="f" style="flex:1 1 100px"><label for="itPrice">Narxi ($)</label>
+        <input type="number" id="itPrice" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="f" style="flex:0 1 80px"><label for="itQty">Soni</label>
+        <input type="number" id="itQty" min="1" step="1" value="1" inputmode="numeric"></div>
+      <button class="btn" id="addItemBtn" type="button">+ Qo'shish</button>
+    </div>
+    <p class="hint" id="priceHint">Model tanlansa, narx Telegram narxlar bazasidan avtomatik qo'yiladi.</p>
+    <div class="tbl-wrap" style="margin-top:10px"><table id="itemsTable">
+      <thead><tr><th>Model</th><th class="n">Narx</th><th class="n">Soni</th><th class="n">Jami</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <div id="balanceBox" class="balance">
+      <div><div class="k">Tovarlar jami</div><div class="v" id="bGoods">$0</div></div>
+      <div><div class="k">1C umumiy qarz</div><div class="v" id="bDebt">$0</div></div>
+      <div><div class="k">Balans</div><div class="v" id="bBal">$0</div></div>
+      <div class="st" id="bStatus">—</div>
+    </div>
+    <p class="hint">Formula: Balans = Tovarlar jami qiymati − Mijozning 1C umumiy qarzi. Balans ≥ 0 → IJOBIY, Balans &lt; 0 → SALBIY.</p>
+
+    <div class="f" style="margin-top:10px"><label for="auditNote">Izoh (ixtiyoriy)</label>
+      <input type="text" id="auditNote" placeholder="Masalan: do'kon yopiq edi, qisman tekshirildi"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ok" id="saveAuditBtn" type="button">💾 Tekshiruvni saqlash</button>
+      <button class="btn sec" id="clearAuditBtn" type="button">Tozalash</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ESLATMALAR ===== -->
+<section id="tab-remind" class="tab hidden">
+  <div class="alert info" style="margin:0 0 12px">🔒 Eslatmalar <b>faqat sizning shaxsiy Telegram</b> chatingizga yoki shaxsiy "Eslatmalar" guruhingizga yuboriladi. Mijozlarga hech qanday xabar ketmaydi.</div>
+  <div class="grid2">
+    <div class="card">
+      <h2>👤 Bitta mijoz bo'yicha eslatma</h2>
+      <div class="row">
+        <div class="f"><label for="remSearch">Qidirish</label><input type="search" id="remSearch" placeholder="Ism yoki telefon..."></div>
+        <div class="f" style="flex:2 1 200px"><label for="remClient">Mijoz</label><select id="remClient"></select></div>
+      </div>
+      <div class="f" style="margin-top:8px"><label for="remExtra">Qo'shimcha izoh (ixtiyoriy)</label>
+        <input type="text" id="remExtra" placeholder="Masalan: ertaga qo'ng'iroq qilish"></div>
+      <div class="f" style="margin-top:8px"><label for="remText">Eslatma matni</label>
+        <textarea id="remText" rows="9"></textarea></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="remSendBtn" type="button">📨 Telegramimga yuborish</button>
+        <button class="btn sec" id="remCopyBtn" type="button">📋 Nusxalash</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>⏰ Prosrochka bo'yicha ro'yxat</h2>
+      <div class="row">
+        <div class="f" style="flex:0 1 150px"><label for="minDays">Minimal kun</label>
+          <input type="number" id="minDays" min="0" step="1" value="5" inputmode="numeric"></div>
+        <div class="f"><p class="hint" id="bulkInfo" style="margin:0 0 10px"></p></div>
+      </div>
+      <div class="f" style="margin-top:8px"><label for="bulkText">Yuboriladigan matn</label>
+        <textarea id="bulkText" rows="12" readonly></textarea></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="bulkSendBtn" type="button">📨 Ro'yxatni Telegramimga yuborish</button>
+        <button class="btn sec" id="bulkCopyBtn" type="button">📋 Nusxalash</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NARXLAR ===== -->
+<section id="tab-prices" class="tab hidden">
+  <div class="card">
+    <h2>💲 Telegram narxlar bazasi</h2>
+    <div class="f"><label for="priceText">Telegram kanaldan nusxalangan matn</label>
+      <textarea id="priceText" rows="10" placeholder="📱 Redmi Note 17 6/256GB Black 🔥 245$&#10;Samsung A57 8/256GB Navy — 488"></textarea></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="parsePricesBtn" type="button">🧹 Tozalash va saqlash</button>
+      <button class="btn sec" id="samplePricesBtn" type="button">Namuna matn</button>
+      <div class="spacer"></div>
+      <button class="btn sec" id="clearPricesBtn" type="button" style="color:var(--bad)">Bazani tozalash</button>
+    </div>
+    <p class="hint">Emoji, rang nomlari va belgilar olib tashlanadi; narx "model + xotira" (masalan, 8/256GB) bo'yicha saqlanadi. Bir model qayta kelsa — oxirgi narx yoziladi.</p>
+    <div id="priceStatus" class="alert hidden"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <div class="f"><label for="priceSearch">Modelni qidirish</label><input type="search" id="priceSearch" placeholder="Masalan: A57"></div>
+      <p class="hint" id="priceCount" style="padding-bottom:10px"></p>
+    </div>
+    <div class="tbl-wrap"><table id="priceTable">
+      <thead><tr><th>Model + xotira</th><th class="n">Narx ($)</th><th>Yangilangan</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ===== OTCHYOT ===== -->
+<section id="tab-report" class="tab hidden">
+  <div class="card">
+    <h2>📊 Kunlik otchyot</h2>
+    <div class="row">
+      <div class="f" style="flex:0 1 165px"><label for="repFrom">Sanadan</label><input type="date" id="repFrom"></div>
+      <div class="f" style="flex:0 1 165px"><label for="repTo">Sanagacha</label><input type="date" id="repTo"></div>
+      <div class="f" style="flex:0 1 150px"><label for="repStatus">Holat</label>
+        <select id="repStatus"><option value="">Hammasi</option><option value="IJOBIY">IJOBIY</option><option value="SALBIY">SALBIY</option></select></div>
+      <button class="btn sec" id="repTodayBtn" type="button">Bugun</button>
+      <button class="btn sec" id="repAllBtn" type="button">Barcha sanalar</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="repCsvBtn" type="button">⬇️ Excel (.csv)</button>
+      <button class="btn" id="repSendBtn" type="button">📨 Telegramimga yuborish</button>
+      <button class="btn sec" id="repCopyBtn" type="button">📋 Nusxalash</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap"><table id="repTable">
+      <thead><tr><th>Sana</th><th>Mijoz</th><th>Telefon</th><th class="n">Tovar soni</th><th class="n">Tovar qiymati</th><th class="n">1C qarz</th><th class="n">Prosrochka</th><th class="n">Balans</th><th>Holat</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ===== SOZLAMALAR ===== -->
+<section id="tab-settings" class="tab hidden">
+  <div class="grid2">
+    <div class="card">
+      <h2>✈️ Shaxsiy Telegram</h2>
+      <div class="f"><label for="tgToken">Bot Token</label>
+        <input type="text" id="tgToken" placeholder="123456789:AAH..." autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+      <div class="f" style="margin-top:8px"><label for="tgChat">Shaxsiy Chat ID (yoki shaxsiy guruh ID)</label>
+        <input type="text" id="tgChat" placeholder="123456789 yoki -100..." autocomplete="off" inputmode="text"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="tgSaveBtn" type="button">Saqlash</button>
+        <button class="btn sec" id="tgFindBtn" type="button">🔎 Chat ID ni aniqlash</button>
+        <button class="btn sec" id="tgTestBtn" type="button">Test xabar</button>
+      </div>
+      <div id="tgStatus" class="alert hidden"></div>
+      <p class="hint">1) @BotFather da bot yarating va tokenni kiriting. 2) Botingizga Telegramda <b>/start</b> yozing (yoki botni shaxsiy guruhingizga qo'shib, guruhda biror xabar yozing). 3) "Chat ID ni aniqlash" ni bosing. Token faqat shu brauzerda saqlanadi.</p>
+    </div>
+    <div class="card">
+      <h2>🔐 Kirish ma'lumotlari</h2>
+      <div class="f"><label for="newUser">Login</label><input type="text" id="newUser" autocapitalize="none" spellcheck="false"></div>
+      <div class="f" style="margin-top:8px"><label for="newPass">Yangi parol</label><input type="password" id="newPass" autocomplete="new-password"></div>
+      <div class="f" style="margin-top:8px"><label for="newPass2">Yangi parol (takror)</label><input type="password" id="newPass2" autocomplete="new-password"></div>
+      <button class="btn" id="saveCredBtn" type="button" style="margin-top:10px">Saqlash</button>
+      <p class="hint">Parol standart (admin123) dan o'zgartirilgach, kirish oynasidagi "Tezkor kirish" tugmasi yashiriladi.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🗄️ Ma'lumotlar va xotira</h2>
+    <p id="storeInfo" class="hint" style="margin:0 0 10px"></p>
+    <div class="row">
+      <button class="btn sec" id="backupBtn" type="button">⬇️ Zaxira nusxa (.json)</button>
+      <label class="btn sec" style="display:inline-flex;align-items:center;cursor:pointer">⬆️ Zaxiradan tiklash<input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></label>
+      <button class="btn bad" id="wipeBtn" type="button">Barcha ma'lumotlarni o'chirish</button>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   1C Savdo Nazorat & Reviziya — JIZZAX SAVDO
+   Bitta faylli, tashqi kutubxonasiz ilova.
+   ===================================================================== */
+
+/* ---------------- Xotira (localStorage + zaxira) ---------------- */
+const Store = (function () {
+  const PFX = 'jsn1_';
+  const mem = {};
+  let ls = null;
+  try {
+    const t = PFX + '__t';
+    window.localStorage.setItem(t, '1');
+    window.localStorage.removeItem(t);
+    ls = window.localStorage;
+  } catch (e) { ls = null; }
+  let lastError = '';
+  return {
+    persistent: () => !!ls,
+    lastError: () => lastError,
+    get(key, fallback) {
+      let raw = null;
+      if (ls) { try { raw = ls.getItem(PFX + key); } catch (e) { raw = null; } }
+      if (raw == null && Object.prototype.hasOwnProperty.call(mem, key)) raw = mem[key];
+      if (raw == null) return fallback;
+      try { const v = JSON.parse(raw); return v == null ? fallback : v; } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      let raw;
+      try { raw = JSON.stringify(value); } catch (e) { return false; }
+      mem[key] = raw;
+      if (!ls) return true;
+      try { ls.setItem(PFX + key, raw); lastError = ''; return true; }
+      catch (e) { lastError = 'quota'; return false; }
+    },
+    remove(key) {
+      delete mem[key];
+      if (ls) { try { ls.removeItem(PFX + key); } catch (e) {} }
+    },
+    usageKB() {
+      let n = 0;
+      if (ls) { try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PFX) === 0) n += (ls.getItem(k) || '').length + k.length; } } catch (e) {} }
+      else { for (const k in mem) n += mem[k].length; }
+      return Math.round(n * 2 / 1024);
+    }
+  };
+})();
+
+/*PARSERS-START*/
+/* ---------------- Umumiy yordamchilar ---------------- */
+function parseNum(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : NaN;
+  if (v == null) return NaN;
+  let s = String(v).replace(/[\s  ']/g, '').replace(/[$€₽]|руб\.?|сум|so'm|usd|у\.е\./gi, '');
+  if (!s) return NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (s.indexOf(',') >= 0) {
+    const parts = s.split(',');
+    s = (parts.length === 2) ? parts[0] + '.' + parts[1] : s.replace(/,/g, '');
+  }
+  if (!/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) {
+    const m = s.match(/^[-+]?\d+(\.\d+)?/);
+    if (!m) return NaN;
+    s = m[0];
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? NaN : (neg ? -n : n);
+}
+function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function normText(s) { return String(s == null ? '' : s).replace(/[ \s]+/g, ' ').trim(); }
+
+/* ---------------- Matn dekodlash ---------------- */
+function decodeBytes(u8) {
+  if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8.subarray(2));
+  if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8.subarray(2));
+  if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) u8 = u8.subarray(3);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+  catch (e) { try { return new TextDecoder('windows-1251').decode(u8); } catch (e2) { return new TextDecoder('utf-8').decode(u8); } }
+}
+function xmlDecode(s) {
+  return String(s).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, function (m, e) {
+    const l = e.toLowerCase();
+    if (l === 'amp') return '&'; if (l === 'lt') return '<'; if (l === 'gt') return '>';
+    if (l === 'quot') return '"'; if (l === 'apos') return "'";
+    if (l[1] === 'x') return String.fromCodePoint(parseInt(l.slice(2), 16));
+    return String.fromCodePoint(parseInt(l.slice(1), 10));
+  });
+}
+
+/* ---------------- CSV ---------------- */
+function parseCSV(text) {
+  text = String(text).replace(/^﻿/, '');
+  const sample = text.split(/\r?\n/).slice(0, 30).join('\n').replace(/"[^"]*"/g, '');
+  const cnt = { ';': 0, '\t': 0, ',': 0 };
+  for (const ch of sample) if (ch in cnt) cnt[ch]++;
+  let sep = ';';
+  if (cnt['\t'] > cnt[sep]) sep = '\t';
+  if (cnt[','] > cnt[sep] * 1.5 && cnt[sep] === 0) sep = ',';
+  const rows = []; let row = []; let cell = ''; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += c;
+    } else if (c === '"' && cell === '') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/* ---------------- ZIP (xlsx) ---------------- */
+function inflateRawJS(src) {
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  let out = new Uint8Array(Math.max(1024, src.length * 4)), outLen = 0;
+  function ensure(n) { if (outLen + n > out.length) { let sz = out.length * 2; while (sz < outLen + n) sz *= 2; const o = new Uint8Array(sz); o.set(out.subarray(0, outLen)); out = o; } }
+  function bit() { if (!bitCnt) { if (pos >= src.length) throw new Error('inflate: ma\'lumot tugadi'); bitBuf = src[pos++]; bitCnt = 8; } const b = bitBuf & 1; bitBuf >>>= 1; bitCnt--; return b; }
+  function bits(n) { let v = 0; for (let i = 0; i < n; i++) v |= bit() << i; return v; }
+  function tree(lens, n) {
+    const counts = new Uint16Array(16), offs = new Uint16Array(16), syms = new Uint16Array(n);
+    for (let i = 0; i < n; i++) counts[lens[i]]++;
+    counts[0] = 0;
+    for (let i = 0, s = 0; i < 16; i++) { offs[i] = s; s += counts[i]; }
+    for (let i = 0; i < n; i++) if (lens[i]) syms[offs[lens[i]]++] = i;
+    return { counts, syms };
+  }
+  function decode(t) {
+    let sum = 0, cur = 0, len = 0;
+    do { cur = 2 * cur + bit(); len++; sum += t.counts[len]; cur -= t.counts[len]; } while (cur >= 0);
+    return t.syms[sum + cur];
+  }
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  let fixedL = null, fixedD = null;
+  let final = 0;
+  do {
+    final = bit();
+    const type = bits(2);
+    if (type === 0) {
+      bitCnt = 0;
+      const len = src[pos] | (src[pos + 1] << 8); pos += 4;
+      ensure(len); out.set(src.subarray(pos, pos + len), outLen); outLen += len; pos += len;
+      continue;
+    }
+    let lt, dt;
+    if (type === 1) {
+      if (!fixedL) {
+        const l = new Uint8Array(288);
+        for (let i = 0; i < 144; i++) l[i] = 8; for (let i = 144; i < 256; i++) l[i] = 9;
+        for (let i = 256; i < 280; i++) l[i] = 7; for (let i = 280; i < 288; i++) l[i] = 8;
+        fixedL = tree(l, 288);
+        const d = new Uint8Array(30).fill(5); fixedD = tree(d, 30);
+      }
+      lt = fixedL; dt = fixedD;
+    } else if (type === 2) {
+      const hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+      const ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+      const cl = new Uint8Array(19);
+      for (let i = 0; i < hclen; i++) cl[ORD[i]] = bits(3);
+      const ct = tree(cl, 19);
+      const lens = new Uint8Array(hlit + hdist);
+      for (let n = 0; n < hlit + hdist;) {
+        const sym = decode(ct);
+        if (sym < 16) lens[n++] = sym;
+        else if (sym === 16) { const p = lens[n - 1]; let r = 3 + bits(2); while (r--) lens[n++] = p; }
+        else if (sym === 17) { let r = 3 + bits(3); while (r--) lens[n++] = 0; }
+        else { let r = 11 + bits(7); while (r--) lens[n++] = 0; }
+      }
+      lt = tree(lens.subarray(0, hlit), hlit); dt = tree(lens.subarray(hlit), hdist);
+    } else throw new Error('inflate: noto\'g\'ri blok');
+    for (;;) {
+      const sym = decode(lt);
+      if (sym === 256) break;
+      if (sym < 256) { ensure(1); out[outLen++] = sym; continue; }
+      const li = sym - 257;
+      const len = LB[li] + bits(LE[li]);
+      const di = decode(dt);
+      const dist = DB[di] + bits(DE[di]);
+      ensure(len);
+      for (let i = 0; i < len; i++) { out[outLen] = out[outLen - dist]; outLen++; }
+    }
+  } while (!final);
+  return out.subarray(0, outLen);
+}
+async function inflateRaw(data) {
+  if (typeof DecompressionStream !== 'undefined') {
+    try {
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = new Blob([data]).stream().pipeThrough(ds);
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) { /* JS zaxirasiga o'tamiz */ }
+  }
+  return inflateRawJS(data);
+}
+function openZip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+  if (eocd < 0) throw new Error('ZIP fayl buzilgan');
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const entries = {};
+  const td = new TextDecoder('utf-8');
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nlen));
+    entries[name] = { method, csize, lho };
+    p += 46 + nlen + elen + clen;
+  }
+  return {
+    names: Object.keys(entries),
+    has: (n) => !!entries[n],
+    async text(name) {
+      const e = entries[name]; if (!e) return null;
+      const nl = dv.getUint16(e.lho + 26, true), el = dv.getUint16(e.lho + 28, true);
+      const start = e.lho + 30 + nl + el;
+      const data = u8.subarray(start, start + e.csize);
+      const raw = e.method === 0 ? data : await inflateRaw(data);
+      return td.decode(raw);
+    }
+  };
+}
+function colToIdx(letters) { let n = 0; for (const ch of letters.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+async function parseXLSX(u8) {
+  const z = openZip(u8);
+  let sheetPath = null;
+  const wb = await z.text('xl/workbook.xml');
+  const rels = await z.text('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    const sm = wb.match(/<sheet\b[^>]*?r:id="([^"]+)"/) || wb.match(/<sheet\b[^>]*?id="([^"]+)"/);
+    if (sm) {
+      const re = new RegExp('<Relationship\\b[^>]*Id="' + sm[1] + '"[^>]*>', 'i');
+      const rm = rels.match(re);
+      if (rm) { const t = rm[0].match(/Target="([^"]+)"/); if (t) { let tg = t[1]; sheetPath = tg.charAt(0) === '/' ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, ''); } }
+    }
+  }
+  if (!sheetPath || !z.has(sheetPath)) sheetPath = z.names.filter(n => /^xl\/worksheets\/[^/]+\.xml$/i.test(n)).sort()[0];
+  if (!sheetPath) throw new Error('XLSX ichida varaq topilmadi');
+  const shared = [];
+  const sst = await z.text('xl/sharedStrings.xml');
+  if (sst) {
+    const siRe = /<si\b[^>]*>([\s\S]*?)<\/si>/g; let m;
+    while ((m = siRe.exec(sst))) {
+      const body = m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+      let s = ''; const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g; let t;
+      while ((t = tRe.exec(body))) s += t[1];
+      shared.push(xmlDecode(s));
+    }
+  }
+  const xml = await z.text(sheetPath);
+  const rows = [];
+  const rowRe = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g; let rm; let autoR = 0;
+  while ((rm = rowRe.exec(xml))) {
+    const ra = rm[1].match(/\br="(\d+)"/);
+    const r = ra ? parseInt(ra[1], 10) - 1 : autoR;
+    autoR = r + 1;
+    const row = [];
+    const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let cm; let autoC = 0;
+    const body = rm[2] || '';
+    while ((cm = cRe.exec(body))) {
+      const at = cm[1];
+      const ref = at.match(/\br="([A-Z]+)\d+"/i);
+      const c = ref ? colToIdx(ref[1]) : autoC;
+      autoC = c + 1;
+      const tp = (at.match(/\bt="([^"]+)"/) || [])[1] || 'n';
+      const inner = cm[2] || '';
+      let val = '';
+      if (tp === 'inlineStr') { let s = ''; const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g; let t; while ((t = tRe.exec(inner))) s += t[1]; val = xmlDecode(s); }
+      else {
+        const vm = inner.match(/<v>([\s\S]*?)<\/v>/);
+        if (vm) {
+          if (tp === 's') val = shared[parseInt(vm[1], 10)] || '';
+          else if (tp === 'str' || tp === 'e') val = xmlDecode(vm[1]);
+          else if (tp === 'b') val = vm[1] === '1' ? 'TRUE' : 'FALSE';
+          else { const n = parseFloat(vm[1]); val = isNaN(n) ? xmlDecode(vm[1]) : n; }
+        }
+      }
+      row[c] = val;
+    }
+    rows[r] = row;
+  }
+  return densify(rows);
+}
+function densify(rows) {
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const d = [];
+    for (let j = 0; j < r.length; j++) d.push(r[j] == null ? '' : r[j]);
+    out.push(d);
+  }
+  return out;
+}
+
+/* ---------------- XLS (BIFF8 / BIFF5, CFB konteyner) ---------------- */
+function parseXLS(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const secSize = 1 << dv.getUint16(0x1E, true);
+  const miniSize = 1 << dv.getUint16(0x20, true);
+  const nFat = dv.getUint32(0x2C, true);
+  const dirStart = dv.getUint32(0x30, true);
+  const miniCutoff = dv.getUint32(0x38, true);
+  const miniFatStart = dv.getUint32(0x3C, true);
+  let difatSec = dv.getUint32(0x44, true);
+  const secOff = (s) => 512 + s * secSize;
+  const fatSecs = [];
+  for (let i = 0; i < 109 && fatSecs.length < nFat; i++) fatSecs.push(dv.getUint32(0x4C + i * 4, true));
+  let guard = 0;
+  while (fatSecs.length < nFat && difatSec < 0xFFFFFFFA && guard++ < 10000) {
+    const o = secOff(difatSec), per = secSize / 4 - 1;
+    for (let i = 0; i < per && fatSecs.length < nFat; i++) fatSecs.push(dv.getUint32(o + i * 4, true));
+    difatSec = dv.getUint32(o + per * 4, true);
+  }
+  const fat = [];
+  for (const s of fatSecs) { const o = secOff(s); for (let i = 0; i < secSize / 4; i++) fat.push(o + i * 4 + 4 <= u8.length ? dv.getUint32(o + i * 4, true) : 0xFFFFFFFE); }
+  function chain(start, table) { const a = []; let s = start, g = 0; while (s < 0xFFFFFFFA && g++ < 1e6) { a.push(s); s = table[s]; if (s === undefined) break; } return a; }
+  function readStream(start, size) {
+    const secs = chain(start, fat); const out = new Uint8Array(secs.length * secSize);
+    secs.forEach((s, i) => { const o = secOff(s); out.set(u8.subarray(o, Math.min(o + secSize, u8.length)), i * secSize); });
+    return size != null ? out.subarray(0, size) : out;
+  }
+  const dir = readStream(dirStart);
+  const ddv = new DataView(dir.buffer, dir.byteOffset, dir.byteLength);
+  const entries = [];
+  for (let o = 0; o + 128 <= dir.length; o += 128) {
+    const nl = ddv.getUint16(o + 0x40, true);
+    let name = '';
+    for (let i = 0; i < nl / 2 - 1 && i < 32; i++) name += String.fromCharCode(ddv.getUint16(o + i * 2, true));
+    entries.push({ name, type: dir[o + 0x42], start: ddv.getUint32(o + 0x74, true), size: ddv.getUint32(o + 0x78, true) });
+  }
+  const root = entries.find(e => e.type === 5);
+  const wbE = entries.find(e => /^(workbook|book)$/i.test(e.name));
+  if (!wbE) throw new Error('XLS ichida Workbook topilmadi');
+  let wbData;
+  if (wbE.size < miniCutoff && root) {
+    const miniStream = readStream(root.start, root.size);
+    const mf = readStream(miniFatStart); const mdv = new DataView(mf.buffer, mf.byteOffset, mf.byteLength);
+    const miniFat = []; for (let i = 0; i + 4 <= mf.length; i += 4) miniFat.push(mdv.getUint32(i, true));
+    const secs = chain(wbE.start, miniFat); wbData = new Uint8Array(secs.length * miniSize);
+    secs.forEach((s, i) => wbData.set(miniStream.subarray(s * miniSize, s * miniSize + miniSize), i * miniSize));
+    wbData = wbData.subarray(0, wbE.size);
+  } else wbData = readStream(wbE.start, wbE.size);
+  return parseBIFF(wbData);
+}
+function parseBIFF(d) {
+  const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+  const rows = [];
+  const sst = [];
+  let biff8 = true, depth = 0, sheetIdx = -1, inFirstSheet = false, done = false;
+  let lastFormula = null;
+  const cp1251 = (() => { try { return new TextDecoder('windows-1251'); } catch (e) { return new TextDecoder('latin1'); } })();
+  const latin = (b) => { let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return s; };
+  const utf16 = (b) => { let s = ''; for (let i = 0; i + 1 < b.length; i += 2) s += String.fromCharCode(b[i] | (b[i + 1] << 8)); return s; };
+  function setCell(r, c, v) { if (!inFirstSheet) return; (rows[r] || (rows[r] = []))[c] = v; }
+  function rk(v) {
+    let n;
+    if (v & 2) n = v >> 2;
+    else { const b = new DataView(new ArrayBuffer(8)); b.setUint32(4, v & 0xFFFFFFFC, true); b.setUint32(0, 0, true); n = b.getFloat64(0, true); }
+    return (v & 1) ? n / 100 : n;
+  }
+  function readShortStr(o, len) { // BIFF8 unicode string (LABEL/STRING): cch(2) flags(1) chars
+    const cch = dv.getUint16(o, true), fl = d[o + 2];
+    const st = o + 3 + ((fl & 8) ? 2 : 0) + ((fl & 4) ? 4 : 0);
+    return (fl & 1) ? utf16(d.subarray(st, st + cch * 2)) : latin(d.subarray(st, st + cch));
+  }
+  let p = 0;
+  while (p + 4 <= d.length && !done) {
+    const id = dv.getUint16(p, true), len = dv.getUint16(p + 2, true);
+    const o = p + 4;
+    p = o + len;
+    if (id === 0x0809 || id === 0x0209 || id === 0x0409) { // BOF
+      const ver = dv.getUint16(o, true), dt = dv.getUint16(o + 2, true);
+      if (depth === 0) biff8 = ver === 0x0600 || id === 0x0809 && ver !== 0x0500;
+      depth++;
+      if (dt === 0x0010 && depth === 1) { sheetIdx++; inFirstSheet = sheetIdx === 0; }
+      else if (depth === 1 && dt !== 0x0005) { sheetIdx++; inFirstSheet = false; }
+      continue;
+    }
+    if (id === 0x000A) { depth = Math.max(0, depth - 1); if (inFirstSheet && depth === 0) done = true; continue; }
+    if (id === 0x00FC && biff8) { // SST (+CONTINUE)
+      const segs = [[o, o + len]];
+      let q = p;
+      while (q + 4 <= d.length && dv.getUint16(q, true) === 0x003C) { const l2 = dv.getUint16(q + 2, true); segs.push([q + 4, q + 4 + l2]); q += 4 + l2; }
+      p = q;
+      let si = 0, pos = segs[0][0] + 8;
+      const total = dv.getUint32(o + 4, true);
+      const nextSeg = () => { si++; if (si >= segs.length) return false; pos = segs[si][0]; return true; };
+      const avail = () => segs[si][1] - pos;
+      const u16 = () => { if (avail() < 2 && !nextSeg()) throw 0; const v = dv.getUint16(pos, true); pos += 2; return v; };
+      const u32 = () => { if (avail() < 4 && !nextSeg()) throw 0; const v = dv.getUint32(pos, true); pos += 4; return v; };
+      const skip = (n) => { while (n > 0) { const a = avail(); if (a <= 0) { if (!nextSeg()) return; continue; } const k = Math.min(a, n); pos += k; n -= k; } };
+      try {
+        for (let i = 0; i < total; i++) {
+          if (avail() <= 0 && !nextSeg()) break;
+          const cch = u16(); let fl = d[pos++];
+          let runs = 0, ext = 0;
+          if (fl & 8) runs = u16();
+          if (fl & 4) ext = u32();
+          let s = '', left = cch;
+          while (left > 0) {
+            if (avail() <= 0) { if (!nextSeg()) break; fl = d[pos++]; }
+            const wide = fl & 1, bytes = wide ? 2 : 1;
+            const can = Math.min(left, Math.floor(avail() / bytes));
+            const chunk = d.subarray(pos, pos + can * bytes);
+            s += wide ? utf16(chunk) : latin(chunk);
+            pos += can * bytes; left -= can;
+          }
+          skip(runs * 4); skip(ext);
+          sst.push(s);
+        }
+      } catch (e) { /* qisman SST */ }
+      continue;
+    }
+    if (!inFirstSheet) continue;
+    switch (id) {
+      case 0x00FD: setCell(dv.getUint16(o, true), dv.getUint16(o + 2, true), sst[dv.getUint32(o + 6, true)] || ''); break; // LABELSST
+      case 0x0203: setCell(dv.getUint16(o, true), dv.getUint16(o + 2, true), dv.getFloat64(o + 6, true)); break; // NUMBER
+      case 0x027E: setCell(dv.getUint16(o, true), dv.getUint16(o + 2, true), rk(dv.getInt32(o + 6, true))); break; // RK
+      case 0x00BD: { // MULRK
+        const r = dv.getUint16(o, true), c0 = dv.getUint16(o + 2, true), n = (len - 6) / 6;
+        for (let i = 0; i < n; i++) setCell(r, c0 + i, rk(dv.getInt32(o + 4 + i * 6 + 2, true)));
+        break;
+      }
+      case 0x0204: case 0x00D6: { // LABEL / RSTRING
+        const r = dv.getUint16(o, true), c = dv.getUint16(o + 2, true);
+        if (biff8) setCell(r, c, readShortStr(o + 6));
+        else { const cch = dv.getUint16(o + 6, true); setCell(r, c, cp1251.decode(d.subarray(o + 8, o + 8 + cch))); }
+        break;
+      }
+      case 0x0006: { // FORMULA
+        const r = dv.getUint16(o, true), c = dv.getUint16(o + 2, true);
+        if (dv.getUint16(o + 12, true) === 0xFFFF) { if (d[o + 6] === 0) lastFormula = [r, c]; else if (d[o + 6] === 1) setCell(r, c, d[o + 8] ? 'TRUE' : 'FALSE'); }
+        else setCell(r, c, dv.getFloat64(o + 6, true));
+        break;
+      }
+      case 0x0207: { // STRING (formula natijasi)
+        if (lastFormula) {
+          if (biff8) setCell(lastFormula[0], lastFormula[1], readShortStr(o));
+          else { const cch = dv.getUint16(o, true); setCell(lastFormula[0], lastFormula[1], cp1251.decode(d.subarray(o + 2, o + 2 + cch))); }
+          lastFormula = null;
+        }
+        break;
+      }
+    }
+  }
+  return densify(rows);
+}
+
+/* ---------------- HTML va SpreadsheetML (1C ba'zan .xls nomi bilan saqlaydi) ---------------- */
+function parseHTMLTable(text) {
+  const rows = [];
+  if (typeof DOMParser !== 'undefined') {
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    doc.querySelectorAll('tr').forEach(tr => {
+      const r = [];
+      tr.querySelectorAll('td,th').forEach(td => {
+        r.push(normText(td.textContent));
+        const span = parseInt(td.getAttribute('colspan') || '1', 10);
+        for (let i = 1; i < span && i < 50; i++) r.push('');
+      });
+      rows.push(r);
+    });
+    return rows;
+  }
+  const trRe = /<tr\b[\s\S]*?<\/tr>/gi; let m;
+  while ((m = trRe.exec(text))) {
+    const r = []; const tdRe = /<t[dh]\b([^>]*)>([\s\S]*?)<\/t[dh]>/gi; let t;
+    while ((t = tdRe.exec(m[0]))) {
+      r.push(normText(xmlDecode(t[2].replace(/<[^>]+>/g, ' '))));
+      const sp = (t[1].match(/colspan="?(\d+)/i) || [])[1]; for (let i = 1; i < (+sp || 1) && i < 50; i++) r.push('');
+    }
+    rows.push(r);
+  }
+  return rows;
+}
+function parseSpreadsheetML(text) {
+  const rows = [];
+  const ws = text.match(/<(?:ss:)?Worksheet\b[\s\S]*?<\/(?:ss:)?Worksheet>/i);
+  const src = ws ? ws[0] : text;
+  const rowRe = /<(?:ss:)?Row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:ss:)?Row>)/gi; let m; let r = 0;
+  while ((m = rowRe.exec(src))) {
+    const ri = (m[1].match(/Index="(\d+)"/i) || [])[1]; if (ri) r = parseInt(ri, 10) - 1;
+    const row = []; let c = 0;
+    const cellRe = /<(?:ss:)?Cell\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:ss:)?Cell>)/gi; let cm;
+    while ((cm = cellRe.exec(m[2] || ''))) {
+      const ci = (cm[1].match(/Index="(\d+)"/i) || [])[1]; if (ci) c = parseInt(ci, 10) - 1;
+      const dm = (cm[2] || '').match(/<(?:ss:)?Data\b([^>]*)>([\s\S]*?)<\/(?:ss:)?Data>/i);
+      let v = '';
+      if (dm) { v = xmlDecode(dm[2].replace(/<[^>]+>/g, '')); if (/Type="Number"/i.test(dm[1])) { const n = parseFloat(v); if (!isNaN(n)) v = n; } }
+      row[c] = v;
+      const ma = (cm[1].match(/MergeAcross="(\d+)"/i) || [])[1];
+      c += 1 + (ma ? parseInt(ma, 10) : 0);
+    }
+    rows[r] = row; r++;
+  }
+  return densify(rows);
+}
+
+/* ---------------- Faylni jadvalga aylantirish ---------------- */
+async function fileBytesToRows(u8) {
+  if (u8.length >= 8 && u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0) return parseXLS(u8);
+  if (u8.length >= 4 && u8[0] === 0x50 && u8[1] === 0x4B && u8[2] === 0x03 && u8[3] === 0x04) return parseXLSX(u8);
+  const text = decodeBytes(u8);
+  const head = text.slice(0, 4000).trim();
+  if (/^</.test(head) || /<table/i.test(head)) {
+    if (/urn:schemas-microsoft-com:office:spreadsheet|<(ss:)?Workbook\b/i.test(head)) return parseSpreadsheetML(text);
+    if (/<table/i.test(text)) return parseHTMLTable(text);
+  }
+  return parseCSV(text);
+}
+
+/* ---------------- 1C:UNF qarzdorlik jadvalidan mijozlar ---------------- */
+function splitNamePhone(raw) {
+  const s = normText(raw);
+  const i = s.indexOf(',');
+  if (i < 0) {
+    const m = s.match(/^(.*?)[\s(]*((?:\+?998|8)?[\s-]?\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2})\)?$/);
+    if (m && m[1].trim()) return { name: m[1].trim(), phone: m[2].trim() };
+    return { name: s, phone: '' };
+  }
+  return { name: s.slice(0, i).trim(), phone: s.slice(i + 1).trim().replace(/^[,;\s]+|[,;\s]+$/g, '') };
+}
+function isServiceName(s) {
+  const t = s.toLowerCase();
+  return /^(итого|итоги|итог|всего|jami|total)(?=$|[\s:.,;(])/.test(t) ||
+    /контрагент/.test(t) || /^(отбор|параметры|период|показатели|группировк|сортировк|дата формирования|организация|валюта|ед\.? ?изм)/.test(t) ||
+    /^(задолженность|долги|просроченная|ведомость|отчет|отчёт)(?=$|[\s:.,;(])/.test(t);
+}
+function rowsToClients(rows) {
+  rows = rows.map(r => (r || []).map(v => typeof v === 'number' ? v : normText(v)));
+  // 1) Sarlavha qatori: "Контрагент"
+  let h = -1;
+  for (let i = 0; i < Math.min(rows.length, 200); i++) {
+    if (rows[i].some(v => typeof v === 'string' && /контрагент/i.test(v))) { h = i; break; }
+  }
+  let nameCol = 0, startRow = 0;
+  const labels = [];
+  if (h >= 0) {
+    nameCol = rows[h].findIndex(v => typeof v === 'string' && /контрагент/i.test(v));
+    startRow = h + 1;
+    for (let j = 0; j < rows[h].length; j++) labels[j] = String(rows[h][j] || '');
+    // Ikki qatorli sarlavha (masalan: "Просроченная задолженность" / "Сумма | Дней")
+    for (let k = 1; k <= 2; k++) {
+      const nr = rows[h + k];
+      if (!nr) break;
+      const hasNum = nr.some((v, j) => j !== nameCol && !isNaN(parseNum(v)) && String(v).trim() !== '');
+      const nameCell = String(nr[nameCol] || '');
+      if (!hasNum && (nameCell === '' || isServiceName(nameCell)) && nr.some(v => String(v).trim() !== '')) {
+        let carry = '';
+        for (let j = 0; j < Math.max(nr.length, labels.length); j++) {
+          if (String(rows[h][j] || '').trim()) carry = String(rows[h][j]);
+          labels[j] = (labels[j] || carry) + ' ' + String(nr[j] || '');
+        }
+        startRow = h + k + 1;
+      } else break;
+    }
+  }
+  // 2) Ustunlarni aniqlash
+  let debtCol = -1, overCol = -1, daysCol = -1;
+  labels.forEach((l, j) => {
+    if (j <= nameCol) return;
+    const t = l.toLowerCase();
+    if (!t.trim()) return;
+    if (/дн|день|дней|кол[-\s.]*во\s*дн|kun|срок/.test(t)) { if (daysCol < 0) daysCol = j; }
+    else if (/просроч|prosroch/.test(t)) { if (overCol < 0) overCol = j; }
+    else if (/долг|задолж|сумм|остаток|сальдо|итого|всего|qarz|debt/.test(t)) { if (debtCol < 0) debtCol = j; }
+  });
+  // Ma'lumot qatorlarida raqam bo'lgan ustunlar (pozitsion zaxira)
+  const numCols = new Set();
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i]; const nm = String(r[nameCol] || '');
+    if (!nm || isServiceName(nm)) continue;
+    for (let j = nameCol + 1; j < r.length; j++) if (String(r[j]).trim() !== '' && !isNaN(parseNum(r[j]))) numCols.add(j);
+  }
+  const ncs = [...numCols].sort((a, b) => a - b);
+  const used = new Set([debtCol, overCol, daysCol]);
+  const free = ncs.filter(c => !used.has(c));
+  if (debtCol < 0) debtCol = free.shift() ?? -1;
+  if (overCol < 0) { const c = free.find(c => c > debtCol); if (c != null) { overCol = c; free.splice(free.indexOf(c), 1); } }
+  if (daysCol < 0) { const c = free.find(c => c > overCol); if (c != null) daysCol = c; }
+  if (debtCol < 0) return { clients: [], info: 'Qarz summasi ustuni topilmadi' };
+
+  // 3) Mijozlar
+  const clients = [];
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i];
+    let nm = String(r[nameCol] == null ? '' : r[nameCol]).trim();
+    if (!nm) { // ierarxiya bo'lsa nom boshqa ustunda bo'lishi mumkin
+      for (let j = 0; j < debtCol; j++) { if (typeof r[j] === 'string' && r[j].trim() && isNaN(parseNum(r[j]))) { nm = r[j].trim(); break; } }
+    }
+    if (!nm || isServiceName(nm)) continue;
+    if (/^\d+([.,]\d+)?$/.test(nm)) continue;
+    const debt = parseNum(r[debtCol]);
+    const over = overCol >= 0 ? parseNum(r[overCol]) : NaN;
+    const days = daysCol >= 0 ? parseNum(r[daysCol]) : NaN;
+    if (isNaN(debt) && isNaN(over)) continue;
+    const np = splitNamePhone(nm);
+    if (!np.name) continue;
+    clients.push({
+      id: 'c' + (clients.length + 1),
+      ord: clients.length + 1,
+      name: np.name,
+      phone: np.phone,
+      debt: round2(isNaN(debt) ? 0 : debt),
+      overdue: round2(isNaN(over) ? 0 : over),
+      days: isNaN(days) ? 0 : Math.round(days)
+    });
+  }
+  return { clients, info: 'Ustunlar: nom=' + (nameCol + 1) + ', qarz=' + (debtCol + 1) + ', prosrochka=' + (overCol + 1) + ', kun=' + (daysCol + 1) };
+}
+
+/* ---------------- Telegram narxlar matni ---------------- */
+function normModelKey(s) {
+  return normText(s).toLowerCase()
+    .replace(/(\d+)\s*[\/+]\s*(\d+)\s*(gb|гб|g)?(?![a-zа-я0-9])/g, '$1/$2gb')
+    .replace(/(^|[^\d\/])(\d{2,4})\s*(gb|гб)(?![a-zа-я0-9])/g, '$1$2gb')
+    .replace(/\s+/g, ' ').trim();
+}
+function cleanPriceLine(line) {
+  return String(line)
+    .replace(/[‐-―−]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s\/+.,$()-]/gu, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function parsePriceText(raw) {
+  const out = [];
+  const lines = String(raw || '').split(/\r?\n/);
+  for (const line of lines) {
+    let s = cleanPriceLine(line);
+    if (!s) continue;
+    let model = '', rest = '';
+    const mem = s.match(/(\d{1,2})\s*[\/+]\s*(\d{2,4})\s*(GB|ГБ|TB|ТБ|G)?(?![\d])/i);
+    if (mem) {
+      model = s.slice(0, mem.index).trim();
+      const unit = mem[3] && /T/i.test(mem[3]) ? 'TB' : 'GB';
+      model = (model + ' ' + mem[1] + '/' + mem[2] + unit).trim();
+      rest = s.slice(mem.index + mem[0].length);
+    } else {
+      const m2 = s.match(/(?<![\d\/])(\d{2,4})\s*(GB|ГБ|TB|ТБ)(?![A-Za-zА-Яа-я0-9])/i);
+      if (m2) { model = (s.slice(0, m2.index).trim() + ' ' + m2[1] + (/T/i.test(m2[2]) ? 'TB' : 'GB')).trim(); rest = s.slice(m2.index + m2[0].length); }
+      else {
+        const pm = s.match(/^(.*?\D)\s*\$?\s*(\d+(?:[.,]\d{1,2})?)\s*\$?\s*$/);
+        if (!pm) continue;
+        model = pm[1].replace(/[-\s,.]+$/, '').trim(); rest = pm[2];
+      }
+    }
+    const nums = rest.match(/\d+(?:[.,]\d{1,2})?(?!\d)/g);
+    if (!nums || !model) continue;
+    const price = parseFloat(nums[nums.length - 1].replace(',', '.'));
+    if (!(price >= 10 && price <= 20000)) continue;
+    model = model.replace(/^[-\s,.]+|[-\s,.]+$/g, '');
+    if (/^(A|S|M|Z)\d{2}\b/i.test(model)) model = 'Samsung ' + model;
+    if (!/[A-Za-zА-Яа-я]/.test(model)) continue;
+    out.push({ name: model, price: round2(price) });
+  }
+  return out;
+}
+/*PARSERS-END*/
+
+/* =====================================================================
+   ILOVA HOLATI
+   ===================================================================== */
+const DEFAULT_AUTH = { user: 'admin', pass: 'admin123' };
+const S = {
+  auth: Store.get('auth', DEFAULT_AUTH),
+  clients: Store.get('clients', []),
+  meta: Store.get('meta', null),
+  prices: Store.get('prices', {}),
+  reports: Store.get('reports', []),
+  tg: Store.get('tg', { token: '', chatId: '' }),
+  sort: 'std',
+  items: [],
+  autoPrice: false
+};
+if (!S.auth || !S.auth.user) S.auth = DEFAULT_AUTH;
+if (!Array.isArray(S.clients)) S.clients = [];
+if (!Array.isArray(S.reports)) S.reports = [];
+if (!S.prices || typeof S.prices !== 'object') S.prices = {};
+
+function save(key) {
+  const ok = Store.set(key, S[key]);
+  if (!ok && Store.lastError() === 'quota') toast('Brauzer xotirasi to\'ldi! Sozlamalar → Zaxira nusxa yuklab oling.', 'err');
+  updateStoreBadge();
+}
+
+/* ---------------- Yordamchi UI ---------------- */
+const $ = (id) => document.getElementById(id);
+const NF = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const money = (n) => '$' + NF.format(round2(n));
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + '$' + NF.format(Math.abs(round2(n)));
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmtDate(iso) { if (!iso) return ''; const p = iso.split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : iso; }
+let toastTimer = null;
+function toast(msg, type) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (type || '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast'; }, 3200);
+}
+function showAlert(el, msg, type) { el.className = 'alert ' + type; el.textContent = msg; }
+function telHref(p) { const d = String(p || '').replace(/[^\d+]/g, ''); return d ? 'tel:' + (d.length === 12 && d.indexOf('998') === 0 ? '+' + d : d) : ''; }
+async function copyText(text) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); toast('Nusxalandi ✅', 'ok'); return; } } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  toast(ok ? 'Nusxalandi ✅' : 'Nusxalab bo\'lmadi — matnni qo\'lda belgilang', ok ? 'ok' : 'err');
+}
+function download(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function updateStoreBadge() {
+  const b = $('storeBadge');
+  if (Store.persistent()) { b.className = 'badge-store'; b.textContent = '💾 Saqlanadi'; }
+  else { b.className = 'badge-store mem'; b.textContent = '⚠️ Vaqtinchalik xotira'; }
+  const si = $('storeInfo');
+  if (si) si.textContent = (Store.persistent()
+    ? 'Ma\'lumotlar shu brauzerning localStorage xotirasida saqlanadi (~' + Store.usageKB() + ' KB). Boshqa qurilmaga o\'tkazish yoki ehtiyot uchun zaxira nusxa oling.'
+    : 'localStorage bloklangan (masalan, maxfiy rejim yoki cheklov). Ilova vaqtinchalik xotirada ishlayapti — sahifa yopilsa ma\'lumotlar o\'chadi. Ishni tugatishdan oldin zaxira nusxa yuklab oling.');
+}
+
+/* =====================================================================
+   KIRISH
+   ===================================================================== */
+function isDefaultCred() { return S.auth.user === DEFAULT_AUTH.user && S.auth.pass === DEFAULT_AUTH.pass; }
+function doLogin(u, p) {
+  if (normText(u).toLowerCase() === String(S.auth.user).toLowerCase() && p === S.auth.pass) {
+    Store.set('session', { at: Date.now() });
+    enterApp();
+    return true;
+  }
+  const e = $('loginErr'); e.textContent = 'Login yoki parol noto\'g\'ri.'; e.classList.remove('hidden');
+  return false;
+}
+function enterApp() {
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('lgPass').value = '';
+  $('loginErr').classList.add('hidden');
+  updateStoreBadge();
+  refreshAll();
+}
+function logout() {
+  Store.remove('session');
+  $('appView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  $('quickLoginBtn').classList.toggle('hidden', !isDefaultCred());
+}
+$('loginForm').addEventListener('submit', (e) => { e.preventDefault(); doLogin($('lgUser').value, $('lgPass').value); });
+$('quickLoginBtn').addEventListener('click', () => { $('lgUser').value = DEFAULT_AUTH.user; $('lgPass').value = DEFAULT_AUTH.pass; doLogin(DEFAULT_AUTH.user, DEFAULT_AUTH.pass); });
+$('logoutBtn').addEventListener('click', logout);
+
+/* =====================================================================
+   TABLAR
+   ===================================================================== */
+function switchTab(name) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + name));
+  if (name === 'report') renderReports();
+  if (name === 'remind') { renderRemind(); renderBulk(); }
+  if (name === 'settings') loadSettings();
+  window.scrollTo(0, 0);
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) switchTab(b.dataset.tab); });
+
+function refreshAll() {
+  renderDebtMeta(); renderDebts(); fillClientSelect('audit'); fillClientSelect('rem');
+  renderAuditInfo(); renderItems(); renderModelList(); renderPrices(); renderRemind(); renderBulk(); renderReports();
+}
+
+/* =====================================================================
+   QARZLAR
+   ===================================================================== */
+function clientById(id) { return S.clients.find(c => c.id === id) || null; }
+function renderDebtMeta() {
+  $('debtMeta').textContent = S.meta
+    ? 'Oxirgi yuklash: ' + S.meta.file + ' — ' + S.meta.when + ' — ' + S.clients.length + ' ta mijoz'
+    : 'Hali jadval yuklanmagan. 1C:UNF dan "Задолженность покупателей" hisobotini Excel yoki CSV qilib saqlab yuklang.';
+  const tot = S.clients.reduce((a, c) => a + c.debt, 0);
+  const over = S.clients.reduce((a, c) => a + (c.overdue > 0 ? c.overdue : 0), 0);
+  const nOver = S.clients.filter(c => c.overdue > 0).length;
+  $('debtStats').innerHTML =
+    '<div class="stat"><div class="k">Mijozlar</div><div class="v">' + S.clients.length + '</div></div>' +
+    '<div class="stat"><div class="k">Umumiy qarz</div><div class="v">' + money(tot) + '</div></div>' +
+    '<div class="stat bad"><div class="k">Prosrochka jami</div><div class="v">' + money(over) + '</div></div>' +
+    '<div class="stat bad"><div class="k">Prosrochkali mijozlar</div><div class="v">' + nOver + '</div></div>';
+}
+function filteredClients(q, onlyOver, sort) {
+  q = normText(q).toLowerCase();
+  const qd = q.replace(/\D/g, '');
+  let list = S.clients.filter(c => {
+    if (onlyOver && !(c.overdue > 0)) return false;
+    if (!q) return true;
+    return c.name.toLowerCase().indexOf(q) >= 0 || (qd.length >= 3 && String(c.phone).replace(/\D/g, '').indexOf(qd) >= 0);
+  });
+  if (sort === 'days') list = list.slice().sort((a, b) => b.days - a.days || b.overdue - a.overdue);
+  else if (sort === 'overdue') list = list.slice().sort((a, b) => b.overdue - a.overdue || b.days - a.days);
+  else if (sort === 'debt') list = list.slice().sort((a, b) => b.debt - a.debt);
+  else list = list.slice().sort((a, b) => a.ord - b.ord);
+  return list;
+}
+function renderDebts() {
+  const list = filteredClients($('debtSearch').value, $('onlyOverdue').checked, S.sort);
+  const tb = document.querySelector('#debtTable tbody');
+  if (!S.clients.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">Mijozlar yo\'q. Yuqoridan 1C jadvalini yuklang.</td></tr>'; return; }
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">Hech narsa topilmadi.</td></tr>'; return; }
+  let tDebt = 0, tOver = 0;
+  const html = list.map((c, i) => {
+    tDebt += c.debt; tOver += c.overdue > 0 ? c.overdue : 0;
+    const tel = telHref(c.phone);
+    const dayTag = c.days > 0 ? '<span class="tag ' + (c.days >= 30 ? 'bad' : c.days >= 7 ? 'warn' : 'ok') + '">' + c.days + '</span>' : '<span class="mut">0</span>';
+    return '<tr>' +
+      '<td class="mut" data-l="#">' + (i + 1) + '</td>' +
+      '<td class="nm">' + esc(c.name) + '</td>' +
+      '<td data-l="Telefon">' + (c.phone ? (tel ? '<a class="tel" href="' + esc(tel) + '">' + esc(c.phone) + '</a>' : esc(c.phone)) : '<span class="mut">—</span>') + '</td>' +
+      '<td class="n" data-l="Umumiy qarz"><b>' + money(c.debt) + '</b></td>' +
+      '<td class="n ' + (c.overdue > 0 ? 'red' : 'mut') + '" data-l="Prosrochka">' + money(c.overdue) + '</td>' +
+      '<td class="n" data-l="Prosrochka kuni">' + dayTag + '</td>' +
+      '<td class="acts-td"><div class="acts">' +
+        '<button class="btn sm" data-act="audit" data-id="' + esc(c.id) + '">Tekshirish</button>' +
+        '<button class="btn sm sec" data-act="remind" data-id="' + esc(c.id) + '">Eslatma</button>' +
+      '</div></td></tr>';
+  }).join('');
+  tb.innerHTML = html + '<tr class="total"><td data-l=""></td><td class="nm">JAMI (' + list.length + ' ta)</td><td data-l=""></td>' +
+    '<td class="n" data-l="Umumiy qarz">' + money(tDebt) + '</td><td class="n red" data-l="Prosrochka">' + money(tOver) + '</td><td data-l=""></td><td class="acts-td"></td></tr>';
+}
+$('debtSearch').addEventListener('input', renderDebts);
+$('onlyOverdue').addEventListener('change', renderDebts);
+$('sortChips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sort]'); if (!b) return;
+  S.sort = b.dataset.sort;
+  document.querySelectorAll('#sortChips .chip').forEach(x => x.classList.toggle('on', x === b));
+  renderDebts();
+});
+document.querySelector('#debtTable tbody').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  if (b.dataset.act === 'audit') openAuditFor(b.dataset.id);
+  else openRemindFor(b.dataset.id);
+});
+
+$('debtFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const st = $('debtStatus');
+  showAlert(st, '⏳ Fayl o\'qilmoqda...', 'info');
+  try {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const rows = await fileBytesToRows(buf);
+    const res = rowsToClients(rows);
+    if (!res.clients.length) throw new Error('Jadvaldan mijozlar topilmadi. 1C hisobotida "Контрагент, Номер телефона" sarlavhasi va qarz ustunlari borligini tekshiring.');
+    S.clients = res.clients;
+    S.meta = { file: f.name, when: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) };
+    save('clients'); save('meta');
+    S.items = []; refreshAll();
+    showAlert(st, '✅ ' + res.clients.length + ' ta mijoz yuklandi. (' + res.info + ')', 'ok');
+  } catch (err) {
+    showAlert(st, '❌ ' + (err && err.message ? err.message : 'Faylni o\'qib bo\'lmadi'), 'err');
+  } finally { e.target.value = ''; }
+});
+$('sampleClientsBtn').addEventListener('click', () => {
+  if (S.clients.length && !confirm('Joriy mijozlar ro\'yxati namuna bilan almashtirilsinmi?')) return;
+  const sample = [
+    ['Namuna Mijoz 1 (Bozor)', '998901112233', 12500, 4200, 18], ['Namuna Mijoz 2 (Markaz)', '998931234567', 3400, 0, 0],
+    ['Namuna Mijoz 3', '998945556677', 7800, 1250, 9], ['Namuna Mijoz 4', '', 1500, 300, 3],
+    ['Namuna Mijoz 5 (Paxtakor)', '998977778899', 22100, 9600, 41]
+  ];
+  S.clients = sample.map((r, i) => ({ id: 'c' + (i + 1), ord: i + 1, name: r[0], phone: r[1], debt: r[2], overdue: r[3], days: r[4] }));
+  S.meta = { file: 'namuna (sinov uchun)', when: new Date().toLocaleString('ru-RU') };
+  save('clients'); save('meta'); refreshAll();
+  showAlert($('debtStatus'), 'Namuna ma\'lumot yuklandi. Haqiqiy ish uchun 1C faylini yuklang.', 'info');
+});
+
+/* =====================================================================
+   MIJOZ TANLASH (Tekshiruv / Eslatma)
+   ===================================================================== */
+function fillClientSelect(kind) {
+  const sel = $(kind === 'audit' ? 'auditClient' : 'remClient');
+  const q = $(kind === 'audit' ? 'auditSearch' : 'remSearch').value;
+  const cur = sel.value;
+  const list = filteredClients(q, false, 'std');
+  let html = '<option value="">— Mijozni tanlang (' + list.length + ') —</option>';
+  html += list.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.phone ? ' — ' + esc(c.phone) : '') + ' · ' + money(c.debt) + '</option>').join('');
+  sel.innerHTML = html;
+  if (cur && list.some(c => c.id === cur)) sel.value = cur;
+  else if (list.length === 1 && normText(q)) sel.value = list[0].id;
+}
+$('auditSearch').addEventListener('input', () => { fillClientSelect('audit'); renderAuditInfo(); recalc(); });
+$('remSearch').addEventListener('input', () => { fillClientSelect('rem'); renderRemind(); });
+
+function openAuditFor(id) {
+  $('auditSearch').value = ''; fillClientSelect('audit');
+  $('auditClient').value = id; renderAuditInfo(); recalc();
+  switchTab('audit');
+}
+function openRemindFor(id) {
+  $('remSearch').value = ''; fillClientSelect('rem');
+  $('remClient').value = id;
+  switchTab('remind');
+}
+
+/* =====================================================================
+   TEKSHIRUV (REVIZIYA)
+   ===================================================================== */
+function renderAuditInfo() {
+  const c = clientById($('auditClient').value);
+  const box = $('auditClientInfo');
+  if (!c) { box.innerHTML = S.clients.length ? '' : '<div class="alert warn">Avval "Qarzlar" bo\'limida 1C jadvalini yuklang.</div>'; return; }
+  box.innerHTML = '<div class="cinfo">' +
+    '<div><div class="k">Umumiy qarz (1C)</div><div class="v">' + money(c.debt) + '</div></div>' +
+    '<div><div class="k">Prosrochka qarz</div><div class="v ' + (c.overdue > 0 ? 'red' : '') + '">' + money(c.overdue) + '</div></div>' +
+    '<div><div class="k">Prosrochka kuni</div><div class="v ' + (c.days > 0 ? 'red' : '') + '">' + c.days + ' kun</div></div>' +
+    '</div>' + (c.phone ? '<p class="hint">📞 <a class="tel" href="' + esc(telHref(c.phone)) + '">' + esc(c.phone) + '</a></p>' : '');
+}
+$('auditClient').addEventListener('change', () => { renderAuditInfo(); recalc(); });
+
+function priceLookup(model) {
+  const k = normModelKey(model);
+  if (!k) return null;
+  if (S.prices[k]) return S.prices[k];
+  if (S.prices['samsung ' + k]) return S.prices['samsung ' + k];
+  if (!/\d+\/\d+gb|\d{2,4}gb/.test(k)) return null; // xotirasiz qisman nom bo'yicha narx qo'yilmaydi
+  const c = Object.keys(S.prices).filter(x => x.endsWith(' ' + k) || k.endsWith(' ' + x));
+  return c.length === 1 ? S.prices[c[0]] : null;
+}
+function renderModelList() {
+  const keys = Object.keys(S.prices).sort((a, b) => S.prices[a].name.localeCompare(S.prices[b].name));
+  $('modelList').innerHTML = keys.map(k => '<option value="' + esc(S.prices[k].name) + '"></option>').join('');
+}
+function onModelInput() {
+  const m = $('itModel').value;
+  const hit = priceLookup(m);
+  const hint = $('priceHint');
+  if (hit) {
+    $('itPrice').value = hit.price; S.autoPrice = true;
+    hint.innerHTML = '✅ Bazadagi oxirgi narx: <b>' + money(hit.price) + '</b> (' + esc(hit.date || '') + ')';
+  } else {
+    if (S.autoPrice) { $('itPrice').value = ''; S.autoPrice = false; }
+    hint.textContent = normText(m) ? 'Bu model narxlar bazasida yo\'q — narxni qo\'lda kiriting.' : 'Model tanlansa, narx Telegram narxlar bazasidan avtomatik qo\'yiladi.';
+  }
+}
+$('itModel').addEventListener('input', onModelInput);
+$('itModel').addEventListener('change', onModelInput);
+$('itPrice').addEventListener('input', () => { S.autoPrice = false; });
+
+function addItem() {
+  const model = normText($('itModel').value);
+  const price = parseNum($('itPrice').value);
+  const qty = Math.round(parseNum($('itQty').value));
+  if (!model) { toast('Telefon modelini kiriting', 'err'); $('itModel').focus(); return; }
+  if (isNaN(price) || price < 0) { toast('Narxni kiriting ($)', 'err'); $('itPrice').focus(); return; }
+  if (!(qty > 0)) { toast('Sonini kiriting', 'err'); $('itQty').focus(); return; }
+  const ex = S.items.find(it => normModelKey(it.model) === normModelKey(model) && it.price === round2(price));
+  if (ex) ex.qty += qty; else S.items.push({ model, price: round2(price), qty });
+  $('itModel').value = ''; $('itPrice').value = ''; $('itQty').value = '1'; S.autoPrice = false;
+  onModelInput(); renderItems(); $('itModel').focus();
+}
+$('addItemBtn').addEventListener('click', addItem);
+['itModel', 'itPrice', 'itQty'].forEach(id => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addItem(); } }));
+
+function renderItems() {
+  const tb = document.querySelector('#itemsTable tbody');
+  if (!S.items.length) tb.innerHTML = '<tr><td colspan="5" class="empty">Tovar qo\'shilmagan.</td></tr>';
+  else {
+    let q = 0;
+    tb.innerHTML = S.items.map((it, i) => { q += it.qty; return '<tr><td>' + esc(it.model) + '</td><td class="n">' + money(it.price) + '</td><td class="n">' +
+      '<input type="number" min="1" step="1" value="' + it.qty + '" data-qty="' + i + '" style="width:70px;min-height:32px;padding:4px 6px;text-align:right" inputmode="numeric"></td>' +
+      '<td class="n"><b>' + money(it.price * it.qty) + '</b></td><td class="n"><button class="btn sm sec" data-del="' + i + '" title="O\'chirish">✕</button></td></tr>'; }).join('') +
+      '<tr class="total"><td>JAMI</td><td></td><td class="n">' + q + '</td><td class="n">' + money(goodsTotal()) + '</td><td></td></tr>';
+  }
+  recalc();
+}
+document.querySelector('#itemsTable tbody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  S.items.splice(+b.dataset.del, 1); renderItems();
+});
+document.querySelector('#itemsTable tbody').addEventListener('change', (e) => {
+  const inp = e.target.closest('[data-qty]'); if (!inp) return;
+  const v = Math.round(parseNum(inp.value));
+  S.items[+inp.dataset.qty].qty = v > 0 ? v : 1; renderItems();
+});
+function goodsTotal() { return round2(S.items.reduce((a, it) => a + it.price * it.qty, 0)); }
+function recalc() {
+  const c = clientById($('auditClient').value);
+  const goods = goodsTotal();
+  const debt = c ? c.debt : 0;
+  const bal = round2(goods - debt);
+  $('bGoods').textContent = money(goods);
+  $('bDebt').textContent = c ? money(debt) : '—';
+  $('bBal').textContent = c ? signed(bal) : '—';
+  const box = $('balanceBox');
+  if (!c) { box.className = 'balance'; $('bStatus').textContent = 'Mijoz tanlanmagan'; return; }
+  const ok = bal >= 0;
+  box.className = 'balance ' + (ok ? 'ok' : 'bad');
+  $('bStatus').textContent = ok ? 'IJOBIY' : 'SALBIY';
+}
+$('saveAuditBtn').addEventListener('click', () => {
+  const c = clientById($('auditClient').value);
+  if (!c) { toast('Mijozni tanlang', 'err'); return; }
+  if (!S.items.length && !confirm('Tovar qo\'shilmagan. Baribir saqlansinmi (tovar qiymati $0)?')) return;
+  const goods = goodsTotal(), bal = round2(goods - c.debt);
+  S.reports.push({
+    id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    date: $('auditDate').value || todayISO(),
+    time: new Date().toTimeString().slice(0, 5),
+    client: c.name, phone: c.phone, debt: c.debt, overdue: c.overdue, days: c.days,
+    items: S.items.map(it => ({ model: it.model, price: it.price, qty: it.qty })),
+    qty: S.items.reduce((a, it) => a + it.qty, 0),
+    goods, balance: bal, status: bal >= 0 ? 'IJOBIY' : 'SALBIY',
+    note: normText($('auditNote').value)
+  });
+  save('reports');
+  toast('Tekshiruv saqlandi: ' + (bal >= 0 ? 'IJOBIY' : 'SALBIY') + ' ' + signed(bal), bal >= 0 ? 'ok' : 'err');
+  S.items = []; $('auditNote').value = ''; renderItems(); renderReports();
+});
+$('clearAuditBtn').addEventListener('click', () => {
+  if (S.items.length && !confirm('Kiritilgan tovarlar tozalansinmi?')) return;
+  S.items = []; $('auditNote').value = ''; renderItems();
+});
+
+/* =====================================================================
+   TELEGRAM (faqat shaxsiy chat)
+   ===================================================================== */
+function splitMsg(text, max) {
+  max = max || 3900; const parts = []; let cur = '';
+  for (const line of String(text).split('\n')) {
+    if ((cur + '\n' + line).length > max && cur) { parts.push(cur); cur = line; }
+    else cur = cur ? cur + '\n' + line : line;
+    while (cur.length > max) { parts.push(cur.slice(0, max)); cur = cur.slice(max); }
+  }
+  if (cur) parts.push(cur);
+  return parts;
+}
+async function tgApi(method, body) {
+  const token = normText(S.tg.token);
+  if (!token) throw new Error('Sozlamalarda Bot Token kiritilmagan');
+  let r;
+  try {
+    r = await fetch('https://api.telegram.org/bot' + token + '/' + method, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  } catch (e) { throw new Error('Telegramga ulanib bo\'lmadi (internet yoki Telegram bloklangan bo\'lishi mumkin)'); }
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!j.ok) {
+    const d = j.description || ('HTTP ' + r.status);
+    if (/unauthorized/i.test(d)) throw new Error('Bot Token noto\'g\'ri');
+    if (/chat not found/i.test(d)) throw new Error('Chat topilmadi — botga /start yozganingizni va Chat ID to\'g\'riligini tekshiring');
+    throw new Error(d);
+  }
+  return j.result;
+}
+async function tgSend(text, btn) {
+  const chat = normText(S.tg.chatId);
+  if (!normText(S.tg.token) || !chat) { toast('Avval Sozlamalarda Bot Token va shaxsiy Chat ID ni kiriting', 'err'); switchTab('settings'); return false; }
+  if (!normText(text)) { toast('Yuboriladigan matn bo\'sh', 'err'); return false; }
+  const old = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Yuborilmoqda...'; }
+  try {
+    for (const part of splitMsg(text)) await tgApi('sendMessage', { chat_id: chat, text: part, disable_web_page_preview: true });
+    toast('Telegramingizga yuborildi ✅', 'ok'); return true;
+  } catch (e) { toast('❌ ' + e.message, 'err'); return false; }
+  finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+}
+
+/* =====================================================================
+   ESLATMALAR
+   ===================================================================== */
+function remindText(c, extra) {
+  const d = new Date().toLocaleDateString('ru-RU');
+  let t = '🔔 ESLATMA — JIZZAX SAVDO\n📅 ' + d + '\n\n' +
+    '👤 Mijoz: ' + c.name + '\n' +
+    '📞 Telefon: ' + (c.phone || '—') + '\n' +
+    '💰 Umumiy qarz: ' + money(c.debt) + '\n' +
+    '⚠️ Prosrochka summasi: ' + money(c.overdue) + '\n' +
+    '⏳ Prosrochka kuni: ' + c.days + ' kun';
+  if (normText(extra)) t += '\n\n📝 ' + normText(extra);
+  return t;
+}
+function renderRemind() {
+  const c = clientById($('remClient').value);
+  $('remText').value = c ? remindText(c, $('remExtra').value) : '';
+  $('remText').placeholder = S.clients.length ? 'Mijozni tanlang — eslatma matni shu yerda shakllanadi.' : 'Avval "Qarzlar" bo\'limida 1C jadvalini yuklang.';
+}
+$('remClient').addEventListener('change', renderRemind);
+$('remExtra').addEventListener('input', renderRemind);
+$('remSendBtn').addEventListener('click', (e) => { if (!clientById($('remClient').value)) { toast('Mijozni tanlang', 'err'); return; } tgSend($('remText').value, e.currentTarget); });
+$('remCopyBtn').addEventListener('click', () => { if (!normText($('remText').value)) { toast('Mijozni tanlang', 'err'); return; } copyText($('remText').value); });
+
+function bulkList() {
+  const min = Math.max(0, Math.round(parseNum($('minDays').value) || 0));
+  return { min, list: S.clients.filter(c => c.overdue > 0 && c.days >= min).sort((a, b) => b.days - a.days || b.overdue - a.overdue) };
+}
+function renderBulk() {
+  const { min, list } = bulkList();
+  const sum = list.reduce((a, c) => a + c.overdue, 0);
+  $('bulkInfo').textContent = list.length ? list.length + ' ta mijoz, jami prosrochka ' + money(sum) : 'Bu shart bo\'yicha mijoz yo\'q.';
+  if (!list.length) { $('bulkText').value = ''; return; }
+  let t = '⏰ PROSROCHKA RO\'YXATI — JIZZAX SAVDO\n📅 ' + new Date().toLocaleDateString('ru-RU') + '\nShart: ' + min + ' kun va undan ko\'p (' + list.length + ' ta mijoz)\n\n';
+  t += list.map((c, i) => (i + 1) + '. ' + c.name + (c.phone ? ' (' + c.phone + ')' : '') + '\n   ⚠️ ' + money(c.overdue) + ' · ' + c.days + ' kun · jami qarz ' + money(c.debt)).join('\n');
+  t += '\n\n💰 Jami prosrochka: ' + money(sum);
+  $('bulkText').value = t;
+}
+$('minDays').addEventListener('input', renderBulk);
+$('bulkSendBtn').addEventListener('click', (e) => { if (!normText($('bulkText').value)) { toast('Ro\'yxat bo\'sh', 'err'); return; } tgSend($('bulkText').value, e.currentTarget); });
+$('bulkCopyBtn').addEventListener('click', () => { if (!normText($('bulkText').value)) { toast('Ro\'yxat bo\'sh', 'err'); return; } copyText($('bulkText').value); });
+
+/* =====================================================================
+   NARXLAR BAZASI
+   ===================================================================== */
+const SAMPLE_PRICES = `🔥 HONOR YILLIK 🔥
+📱 Honor X7e 6/256GB Light Blue 270$
+📱 Honor X8e 6/128GB Desert Gold — 280
+🟢 REDMI YILLIK
+Redmi Note 17 6/256GB Black 245
+Redmi Note 17 Pro 5G 8/256GB Black 350 💵
+🔵 SAMSUNG YILLIK
+Samsung A18 4/128GB Black 215
+Samsung A57 8/256GB Navy 488
+S26 FE 8/256GB Blueberry 735
+Tecno Spark 50 Pro 4/128 White 210`;
+function renderPrices() {
+  const q = normText($('priceSearch').value).toLowerCase();
+  const keys = Object.keys(S.prices).filter(k => !q || k.indexOf(q) >= 0 || S.prices[k].name.toLowerCase().indexOf(q) >= 0)
+    .sort((a, b) => S.prices[a].name.localeCompare(S.prices[b].name));
+  $('priceCount').textContent = 'Bazada ' + Object.keys(S.prices).length + ' ta model' + (q ? ', topildi: ' + keys.length : '');
+  const tb = document.querySelector('#priceTable tbody');
+  if (!keys.length) { tb.innerHTML = '<tr><td colspan="4" class="empty">' + (Object.keys(S.prices).length ? 'Topilmadi.' : 'Baza bo\'sh. Telegram matnini joylab "Tozalash va saqlash" ni bosing.') + '</td></tr>'; return; }
+  tb.innerHTML = keys.map(k => { const p = S.prices[k]; return '<tr><td>' + esc(p.name) + '</td><td class="n"><b>' + money(p.price) + '</b></td><td class="mut">' + esc(p.date || '') + '</td>' +
+    '<td class="n"><button class="btn sm sec" data-pdel="' + esc(k) + '">✕</button></td></tr>'; }).join('');
+}
+$('priceSearch').addEventListener('input', renderPrices);
+document.querySelector('#priceTable tbody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pdel]'); if (!b) return;
+  delete S.prices[b.dataset.pdel]; save('prices'); renderPrices(); renderModelList();
+});
+$('parsePricesBtn').addEventListener('click', () => {
+  const items = parsePriceText($('priceText').value);
+  const st = $('priceStatus');
+  if (!items.length) { showAlert(st, '❌ Matndan narx topilmadi. Har qatorda model, xotira (masalan 8/256GB) va narx bo\'lishi kerak.', 'err'); return; }
+  const d = new Date().toLocaleDateString('ru-RU');
+  let added = 0, updated = 0;
+  for (const it of items) {
+    const k = normModelKey(it.name);
+    if (S.prices[k]) updated++; else added++;
+    S.prices[k] = { name: it.name, price: it.price, date: d };
+  }
+  save('prices'); renderPrices(); renderModelList();
+  showAlert(st, '✅ ' + items.length + ' ta qator o\'qildi: ' + added + ' ta yangi, ' + updated + ' ta yangilandi.', 'ok');
+});
+$('samplePricesBtn').addEventListener('click', () => { $('priceText').value = SAMPLE_PRICES; });
+$('clearPricesBtn').addEventListener('click', () => {
+  if (!Object.keys(S.prices).length || !confirm('Narxlar bazasi butunlay tozalansinmi?')) return;
+  S.prices = {}; save('prices'); renderPrices(); renderModelList();
+});
+
+/* =====================================================================
+   KUNLIK OTCHYOT
+   ===================================================================== */
+function filteredReports() {
+  const from = $('repFrom').value, to = $('repTo').value, st = $('repStatus').value;
+  return S.reports.filter(r => (!from || r.date >= from) && (!to || r.date <= to) && (!st || r.status === st))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+function repTotals(list) {
+  return list.reduce((t, r) => { t.qty += r.qty; t.goods += r.goods; t.debt += r.debt; t.over += r.overdue; t.bal += r.balance; if (r.status === 'IJOBIY') t.ok++; else t.bad++; return t; },
+    { qty: 0, goods: 0, debt: 0, over: 0, bal: 0, ok: 0, bad: 0 });
+}
+function renderReports() {
+  const list = filteredReports();
+  const tb = document.querySelector('#repTable tbody');
+  if (!list.length) { tb.innerHTML = '<tr><td colspan="10" class="empty">' + (S.reports.length ? 'Tanlangan filtr bo\'yicha yozuv yo\'q.' : 'Hali tekshiruv saqlanmagan.') + '</td></tr>'; return; }
+  const t = repTotals(list);
+  tb.innerHTML = list.map(r => '<tr>' +
+    '<td style="white-space:nowrap">' + fmtDate(r.date) + ' <span class="mut">' + esc(r.time || '') + '</span></td>' +
+    '<td><b>' + esc(r.client) + '</b>' + (r.items && r.items.length ? '<div class="mut" style="font-size:11.5px">' + esc(r.items.map(i => i.model + ' ×' + i.qty).join(', ')) + '</div>' : '') + (r.note ? '<div class="mut" style="font-size:11.5px">📝 ' + esc(r.note) + '</div>' : '') + '</td>' +
+    '<td style="white-space:nowrap">' + esc(r.phone || '—') + '</td>' +
+    '<td class="n">' + r.qty + '</td><td class="n">' + money(r.goods) + '</td><td class="n">' + money(r.debt) + '</td>' +
+    '<td class="n ' + (r.overdue > 0 ? 'red' : 'mut') + '">' + money(r.overdue) + '</td>' +
+    '<td class="n ' + (r.balance >= 0 ? 'green' : 'red') + '"><b>' + signed(r.balance) + '</b></td>' +
+    '<td><span class="tag ' + (r.status === 'IJOBIY' ? 'ok' : 'bad') + '">' + r.status + '</span></td>' +
+    '<td class="n"><button class="btn sm sec" data-rdel="' + esc(r.id) + '" title="O\'chirish">✕</button></td></tr>').join('') +
+    '<tr class="total"><td>JAMI</td><td>' + list.length + ' ta tekshiruv <span class="mut">(' + t.ok + ' ijobiy / ' + t.bad + ' salbiy)</span></td><td></td>' +
+    '<td class="n">' + t.qty + '</td><td class="n">' + money(t.goods) + '</td><td class="n">' + money(t.debt) + '</td><td class="n">' + money(t.over) + '</td>' +
+    '<td class="n ' + (t.bal >= 0 ? 'green' : 'red') + '">' + signed(t.bal) + '</td><td></td><td></td></tr>';
+}
+['repFrom', 'repTo', 'repStatus'].forEach(id => $(id).addEventListener('change', renderReports));
+$('repTodayBtn').addEventListener('click', () => { $('repFrom').value = todayISO(); $('repTo').value = todayISO(); renderReports(); });
+$('repAllBtn').addEventListener('click', () => { $('repFrom').value = ''; $('repTo').value = ''; renderReports(); });
+document.querySelector('#repTable tbody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rdel]'); if (!b) return;
+  if (!confirm('Bu tekshiruv yozuvi o\'chirilsinmi?')) return;
+  S.reports = S.reports.filter(r => r.id !== b.dataset.rdel); save('reports'); renderReports();
+});
+function csvNum(n) { return String(round2(n)).replace('.', ','); }
+function csvCell(v) { const s = String(v == null ? '' : v); return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+$('repCsvBtn').addEventListener('click', () => {
+  const list = filteredReports();
+  if (!list.length) { toast('Yuklab olish uchun yozuv yo\'q', 'err'); return; }
+  const head = ['Sana', 'Vaqt', 'Mijoz', 'Telefon', 'Tovarlar', 'Tovar soni', 'Tovar qiymati ($)', '1C umumiy qarz ($)', 'Prosrochka ($)', 'Prosrochka kuni', 'Balans ($)', 'Holat', 'Izoh'];
+  const lines = [head.join(';')];
+  list.forEach(r => lines.push([fmtDate(r.date), r.time || '', r.client, r.phone, (r.items || []).map(i => i.model + ' x' + i.qty + ' @' + i.price).join(', '),
+    r.qty, csvNum(r.goods), csvNum(r.debt), csvNum(r.overdue), r.days, csvNum(r.balance), r.status, r.note || ''].map(csvCell).join(';')));
+  const t = repTotals(list);
+  lines.push(['JAMI', '', list.length + ' ta tekshiruv', '', '', t.qty, csvNum(t.goods), csvNum(t.debt), csvNum(t.over), '', csvNum(t.bal), t.ok + ' ijobiy / ' + t.bad + ' salbiy', ''].map(csvCell).join(';'));
+  const from = $('repFrom').value || 'boshidan', to = $('repTo').value || todayISO();
+  download('otchyot_' + from + '_' + to + '.csv', '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+});
+function reportText() {
+  const list = filteredReports();
+  if (!list.length) return '';
+  const from = $('repFrom').value, to = $('repTo').value;
+  const period = from && to && from === to ? fmtDate(from) : (from || to ? (fmtDate(from) || '…') + ' — ' + (fmtDate(to) || '…') : 'barcha sanalar');
+  const t = repTotals(list);
+  let s = '📊 KUNLIK OTCHYOT — JIZZAX SAVDO\n📅 ' + period + ($('repStatus').value ? ' · faqat ' + $('repStatus').value : '') + '\n\n';
+  s += list.map((r, i) => (i + 1) + '. ' + r.client + (r.phone ? ' (' + r.phone + ')' : '') + '\n' +
+    '   Tovar: ' + money(r.goods) + ' (' + r.qty + ' dona) | 1C qarz: ' + money(r.debt) + '\n' +
+    '   Balans: ' + signed(r.balance) + ' ' + (r.status === 'IJOBIY' ? '✅ IJOBIY' : '🔴 SALBIY') + (r.note ? '\n   📝 ' + r.note : '')).join('\n');
+  s += '\n\n━━━━━━━━━━\nJAMI: ' + list.length + ' ta tekshiruv (' + t.ok + ' ijobiy, ' + t.bad + ' salbiy)\n' +
+    'Tovar qiymati: ' + money(t.goods) + '\n1C qarz: ' + money(t.debt) + '\nBalans: ' + signed(t.bal);
+  return s;
+}
+$('repSendBtn').addEventListener('click', (e) => { const t = reportText(); if (!t) { toast('Yuborish uchun yozuv yo\'q', 'err'); return; } tgSend(t, e.currentTarget); });
+$('repCopyBtn').addEventListener('click', () => { const t = reportText(); if (!t) { toast('Nusxalash uchun yozuv yo\'q', 'err'); return; } copyText(t); });
+
+/* =====================================================================
+   SOZLAMALAR
+   ===================================================================== */
+function loadSettings() {
+  $('tgToken').value = S.tg.token || ''; $('tgChat').value = S.tg.chatId || '';
+  $('newUser').value = S.auth.user; $('newPass').value = ''; $('newPass2').value = '';
+  updateStoreBadge();
+}
+function readTgInputs() { S.tg = { token: normText($('tgToken').value), chatId: normText($('tgChat').value) }; save('tg'); }
+$('tgSaveBtn').addEventListener('click', () => { readTgInputs(); showAlert($('tgStatus'), '✅ Telegram sozlamalari saqlandi.', 'ok'); });
+$('tgTestBtn').addEventListener('click', async (e) => {
+  readTgInputs();
+  const ok = await tgSend('✅ JIZZAX SAVDO — test xabar. Eslatmalar shu chatga keladi.', e.currentTarget);
+  showAlert($('tgStatus'), ok ? '✅ Test xabar yuborildi — Telegramingizni tekshiring.' : '❌ Test xabar yuborilmadi. Token va Chat ID ni tekshiring.', ok ? 'ok' : 'err');
+});
+$('tgFindBtn').addEventListener('click', async (e) => {
+  readTgInputs();
+  const btn = e.currentTarget; btn.disabled = true;
+  const st = $('tgStatus');
+  try {
+    const upd = await tgApi('getUpdates', { limit: 50 });
+    const chats = {};
+    (upd || []).forEach(u => { const m = u.message || u.channel_post || u.my_chat_member || u.edited_message; const ch = m && m.chat; if (ch) chats[ch.id] = ch; });
+    const arr = Object.values(chats);
+    if (!arr.length) { showAlert(st, 'Chat topilmadi. Telegramda botingizga /start yozing (yoki shaxsiy guruhda xabar yozing) va qayta bosing.', 'warn'); return; }
+    const pick = arr.find(c => c.type === 'private') || arr[0];
+    $('tgChat').value = pick.id; readTgInputs();
+    const label = (c) => c.id + ' — ' + (c.title || [c.first_name, c.last_name].filter(Boolean).join(' ') || c.username || c.type);
+    showAlert(st, '✅ Chat ID qo\'yildi: ' + label(pick) + (arr.length > 1 ? '. Boshqa chatlar: ' + arr.filter(c => c !== pick).map(label).join('; ') : ''), 'ok');
+  } catch (err) { showAlert(st, '❌ ' + err.message, 'err'); }
+  finally { btn.disabled = false; }
+});
+$('saveCredBtn').addEventListener('click', () => {
+  const u = normText($('newUser').value), p = $('newPass').value, p2 = $('newPass2').value;
+  if (!u) { toast('Login bo\'sh bo\'lmasin', 'err'); return; }
+  if (!p) { S.auth = { user: u, pass: S.auth.pass }; save('auth'); toast('Login saqlandi', 'ok'); return; }
+  if (p.length < 4) { toast('Parol kamida 4 belgi bo\'lsin', 'err'); return; }
+  if (p !== p2) { toast('Parollar mos emas', 'err'); return; }
+  S.auth = { user: u, pass: p }; save('auth');
+  $('newPass').value = ''; $('newPass2').value = '';
+  toast('Kirish ma\'lumotlari yangilandi ✅', 'ok');
+});
+$('backupBtn').addEventListener('click', () => {
+  const data = { app: 'jizzax-savdo-nazorat', v: 1, at: new Date().toISOString(), clients: S.clients, meta: S.meta, prices: S.prices, reports: S.reports, tg: S.tg };
+  download('jizzax_savdo_zaxira_' + todayISO() + '.json', JSON.stringify(data, null, 1), 'application/json');
+});
+$('restoreFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(decodeBytes(new Uint8Array(await f.arrayBuffer())));
+    if (!d || d.app !== 'jizzax-savdo-nazorat') throw new Error('Bu fayl ilova zaxirasi emas');
+    if (!confirm('Joriy ma\'lumotlar zaxiradagi bilan almashtirilsinmi?')) return;
+    S.clients = Array.isArray(d.clients) ? d.clients : []; S.meta = d.meta || null;
+    S.prices = d.prices && typeof d.prices === 'object' ? d.prices : {}; S.reports = Array.isArray(d.reports) ? d.reports : [];
+    if (d.tg) S.tg = d.tg;
+    ['clients', 'meta', 'prices', 'reports', 'tg'].forEach(save);
+    loadSettings(); refreshAll(); toast('Zaxiradan tiklandi ✅', 'ok');
+  } catch (err) { toast('❌ ' + err.message, 'err'); }
+  finally { e.target.value = ''; }
+});
+$('wipeBtn').addEventListener('click', () => {
+  if (!confirm('Barcha mijozlar, narxlar, otchyotlar va Telegram sozlamalari o\'chirilsinmi? Bu amalni qaytarib bo\'lmaydi.')) return;
+  S.clients = []; S.meta = null; S.prices = {}; S.reports = []; S.tg = { token: '', chatId: '' }; S.items = [];
+  ['clients', 'meta', 'prices', 'reports', 'tg'].forEach(k => Store.remove(k));
+  loadSettings(); refreshAll(); toast('Ma\'lumotlar o\'chirildi', 'ok');
+});
+
+/* =====================================================================
+   ISHGA TUSHIRISH
+   ===================================================================== */
+(function init() {
+  $('auditDate').value = todayISO();
+  $('repFrom').value = todayISO(); $('repTo').value = todayISO();
+  $('quickLoginBtn').classList.toggle('hidden', !isDefaultCred());
+  if (!Store.persistent()) $('loginStoreNote').classList.remove('hidden');
+  if (Store.get('session', null)) enterApp();
+  else { $('lgUser').value = S.auth.user; }
+})();
+</script>
+</body>
+</html>
