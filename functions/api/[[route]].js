@@ -102,6 +102,8 @@ async function tgSend(token, chatId, text) {
 // ===================== TELEGRAM BOT (faqat egasi uchun) =====================
 const NF = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const $m = (n) => '$' + NF.format(Math.round((+n || 0) * 100) / 100);
+const hkey = (h) => h.key || h.date;
+const hlab = (h) => fmtD(h.date) + (h.time ? ' ' + h.time : '');
 const fmtD = (iso) => (iso && iso.length === 10) ? iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4) : iso;
 const nk = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -119,7 +121,7 @@ function rowsToList(rows) {
 }
 async function loadHist(env) {
   const hidx = (await getJSON(env, 'd:hidx')) || [];
-  return hidx.filter((h) => h && h.date).sort((a, b) => a.date.localeCompare(b.date));
+  return hidx.filter((h) => h && h.date).sort((a, b) => hkey(a).localeCompare(hkey(b)));
 }
 async function loadDay(env, date) { return rowsToList(await getJSON(env, 'd:h_' + date)); }
 
@@ -166,17 +168,17 @@ async function botCommand(env, text) {
   if (cmd === '/start' || cmd === '/yordam' || cmd === '/help') return HELP;
   if (!hist.length) return 'Bazada hali 1C ro\'yxati yo\'q. Ilovada "Qarzlar" bo\'limida fayl yuklang.';
   const last = hist[hist.length - 1];
-  const list = await loadDay(env, last.date);
-  const head = '📅 ' + fmtD(last.date) + ' holatiga\n\n';
+  const list = await loadDay(env, hkey(last));
+  const head = '📅 ' + hlab(last) + ' holatiga\n\n';
 
   if (cmd === '/jami') {
     const T = list.reduce((a, c) => a + c.debt, 0), O = list.reduce((a, c) => a + c.over, 0), n = list.filter((c) => c.over > 0).length;
     let s = head + '👥 Mijozlar: ' + list.length + '\n💰 Umumiy qarz: ' + $m(T) + '\n⚠️ Prosrochka: ' + $m(O) + ' (' + n + ' mijoz)';
     if (hist.length > 1) {
-      const p = await loadDay(env, hist[hist.length - 2].date);
+      const p = await loadDay(env, hkey(hist[hist.length - 2]));
       const pT = p.reduce((a, c) => a + c.debt, 0), pO = p.reduce((a, c) => a + c.over, 0);
       const d = (x) => (x > 0 ? '▲ +' : x < 0 ? '▼ −' : '') + $m(Math.abs(x));
-      s += '\n\n' + fmtD(hist[hist.length - 2].date) + ' ga nisbatan:\n   qarz ' + d(T - pT) + '\n   prosrochka ' + d(O - pO);
+      s += '\n\n' + hlab(hist[hist.length - 2]) + ' ga nisbatan:\n   qarz ' + d(T - pT) + '\n   prosrochka ' + d(O - pO);
     }
     return s;
   }
@@ -197,8 +199,8 @@ async function botCommand(env, text) {
     const tIso = target.toISOString().slice(0, 10);
     let from = hist[0];
     hist.forEach((h) => { if (h.date <= tIso) from = h; });
-    if (from.date === last.date) from = hist[hist.length - 2];
-    const A = new Map((await loadDay(env, from.date)).map((c) => [nk(c.name), c]));
+    if (hkey(from) === hkey(last)) from = hist[hist.length - 2];
+    const A = new Map((await loadDay(env, hkey(from))).map((c) => [nk(c.name), c]));
     const B = new Map(list.map((c) => [nk(c.name), c]));
     const keys = new Set([...A.keys(), ...B.keys()]);
     const g = { closed: [], down: [], up: [], stretch: [], new: [] };
@@ -214,7 +216,7 @@ async function botCommand(env, text) {
     });
     const ln = (r) => '• ' + r.name + ': ' + $m(r.o1) + ' → ' + $m(r.o2) + ' (' + r.d1 + ' → ' + r.d2 + ' kun)';
     const sec = (title, arr) => arr.length ? '\n\n' + title + ' (' + arr.length + '):\n' + arr.sort((x, y) => (y.o2 - y.o1) - (x.o2 - x.o1)).slice(0, 15).map(ln).join('\n') : '';
-    return '📈 Dinamika: ' + fmtD(from.date) + ' → ' + fmtD(last.date) +
+    return '📈 Dinamika: ' + hlab(from) + ' → ' + hlab(last) +
       '\n🟢 Yopdi: ' + g.closed.length + ' · Kamaytirdi: ' + g.down.length + '\n🔴 Oshirdi: ' + g.up.length + ' · Cho\'zyapti: ' + g.stretch.length + ' · Yangi: ' + g.new.length +
       sec('🔴 Cho\'zyapti (to\'lamayapti)', g.stretch) + sec('🔴 Oshirdi', g.up) + sec('🟠 Yangi prosrochka', g.new) + sec('🟢 Kamaytirdi', g.down) + sec('🟢 Yopdi', g.closed);
   }
@@ -237,7 +239,7 @@ async function botCommand(env, text) {
   if (!q || q.startsWith('/')) return HELP;
   const qd = q.replace(/\D/g, '');
   const found = list.filter((c) => nk(c.name).includes(q) || (qd.length >= 4 && String(c.phone).replace(/\D/g, '').includes(qd)));
-  if (!found.length) return '🔎 "' + t + '" topilmadi (' + fmtD(last.date) + ' ro\'yxatida).';
+  if (!found.length) return '🔎 "' + t + '" topilmadi (' + hlab(last) + ' ro\'yxatida).';
   return head + '🔎 Topildi: ' + found.length + (found.length > 20 ? ' (birinchi 20 tasi)' : '') + '\n\n' + found.slice(0, 20).map(clientLine).join('\n');
 }
 
@@ -279,7 +281,7 @@ export async function onRequest({ request, env, params }) {
     const problems = [];
     if (!env.DB) problems.push('KV (DB) bog\'lanmagan');
     if (!env.ADMIN_USER || !env.ADMIN_PASS) problems.push('ADMIN_USER / ADMIN_PASS kiritilmagan');
-    return json({ ok: problems.length === 0, cloud: true, problems, v: 2 });
+    return json({ ok: problems.length === 0, cloud: true, problems, v: 3 });
   }
   if (!env.DB) return json({ error: 'Cloudflare sozlamasida KV (DB) bog\'lanmagan' }, 500);
   if (!env.ADMIN_USER || !env.ADMIN_PASS) return json({ error: 'Cloudflare sozlamasida ADMIN_USER / ADMIN_PASS kiritilmagan' }, 500);
@@ -372,13 +374,25 @@ export async function onRequest({ request, env, params }) {
   }
 
   if (route === 'all' && method === 'GET') {
-    const data = {};
+    // lite=1 — eski ro'yxatlar (h_*) yuborilmaydi, faqat nomlari (hkeys). Baza qancha katta bo'lsa ham tez.
+    const lite = new URL(request.url).searchParams.get('lite') === '1';
+    const data = {}, hkeys = [];
     let cursor;
     do {
       const l = await env.DB.list({ prefix: 'd:', cursor });
-      await Promise.all(l.keys.map(async (k) => { data[k.name.slice(2)] = await env.DB.get(k.name); }));
+      const get = [];
+      l.keys.forEach((k) => { const n = k.name.slice(2); if (lite && n.startsWith('h_')) hkeys.push(n); else get.push(k.name); });
+      await Promise.all(get.map(async (name) => { data[name.slice(2)] = await env.DB.get(name); }));
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
+    return json(lite ? { data, hkeys } : { data });
+  }
+
+  if (route === 'many' && method === 'POST') {
+    let b = {}; try { b = await request.json(); } catch (e) {}
+    const keys = Array.isArray(b.keys) ? b.keys.filter((k) => typeof k === 'string' && /^[\w.-]{1,80}$/.test(k)).slice(0, 200) : [];
+    const data = {};
+    await Promise.all(keys.map(async (k) => { data[k] = await env.DB.get('d:' + k); }));
     return json({ data });
   }
 
