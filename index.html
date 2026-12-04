@@ -605,6 +605,19 @@ a.tel{color:var(--pri);text-decoration:none}
     <div class="f" style="margin-top:10px"><label>Shrift kattaligi</label>
       <div class="seg" id="uiFs"><button class="chip" data-v="l" type="button">Katta</button><button class="chip" data-v="m" type="button">O'rta</button><button class="chip" data-v="s" type="button">Kichik</button><button class="chip" data-v="xs" type="button">Juda kichik</button></div></div>
   </div>
+  <div class="card" id="subsCard">
+    <h2>👥 Bot foydalanuvchilari</h2>
+    <p class="hint" style="margin:0 0 8px">Xabarlar, otchyot va Excel'lar <b>siz</b> va shu yerda ruxsat berilgan odamlarga boradi. Ruxsat berilganlar botdan /jami, /top kabi ma'lumotlarni ham so'ray oladi. Parol tiklash kodi va tiklash kaliti faqat sizga boradi.</p>
+    <div id="subsReq"></div>
+    <div id="subsList"></div>
+    <div class="row" style="margin-top:8px">
+      <div class="f" style="flex:1 1 140px"><label for="subId">Chat ID</label><input type="text" id="subId" placeholder="123456789" inputmode="numeric" autocomplete="off"></div>
+      <div class="f" style="flex:1 1 140px"><label for="subName">Ismi</label><input type="text" id="subName" placeholder="Masalan: Akmal (sklad)"></div>
+      <button class="btn sec" id="subAddBtn" type="button">+ Qo'shish</button>
+      <button class="btn sec" id="subRefBtn" type="button">🔄 Yangilash</button>
+    </div>
+    <p class="hint">Yangi odam qo'shish: u Telegramda botingizni topib <b>/start</b> yozadi — so'rovi shu yerda chiqadi va sizga Telegramda xabar keladi, "Ruxsat berish" ni bosasiz. (Bot ilovaga ulangan bo'lishi kerak.)</p>
+  </div>
   <div class="grid2">
     <div class="card">
       <h2>✈️ Shaxsiy Telegram</h2>
@@ -742,7 +755,7 @@ const Store = (function () {
 })();
 
 /* ---------------- Umumiy baza (Cloudflare KV) ---------------- */
-const SYNC_RE = /^(hidx|prices|reports|tg|tpl|tpl2|svf|svdraft|sverkas|h_\d{4}-\d{2}-\d{2}(_\d{4})?)$/;
+const SYNC_RE = /^(hidx|prices|reports|tg|tgreq|tpl|tpl2|svf|svdraft|sverkas|h_\d{4}-\d{2}-\d{2}(_\d{4})?)$/;
 const Cloud = {
   mode: 'local', problems: [], token: null, pending: new Map(), timer: null,
   flushing: false, again: false, lastPull: 0, state: 'ok', stateMsg: '',
@@ -1902,7 +1915,7 @@ $('recKeyGen').addEventListener('click', () => {
 $('recKeyCopy').addEventListener('click', () => { const k = Store.get('recKey', null); if (!k) { toast('Avval kalit yarating', 'err'); return; } copyText(k); });
 $('recKeySend').addEventListener('click', (e) => {
   const k = Store.get('recKey', null); if (!k) { toast('Avval kalit yarating', 'err'); return; }
-  tgSend('🗝️ JIZZAX SAVDO — tiklash kaliti: ' + k + '\n👤 Login: ' + S.auth.user + '\nBu kalit bilan parol esdan chiqsa yangi parol qo\'yish mumkin. Hech kimga bermang.', e.currentTarget);
+  tgSend('🗝️ JIZZAX SAVDO — tiklash kaliti: ' + k + '\n👤 Login: ' + S.auth.user + '\nBu kalit bilan parol esdan chiqsa yangi parol qo\'yish mumkin. Hech kimga bermang.', e.currentTarget, true);
 });
 $('logoutBtn').addEventListener('click', logout);
 
@@ -2413,9 +2426,9 @@ function auditCaption(r) {
     '📦 Tovar: ' + money(r.goods) + ' (' + r.qty + ' dona)\n' +
     'Balans: ' + signed(r.balance) + ' ' + (r.status === 'IJOBIY' ? '✅ IJOBIY' : '🔴 SALBIY') + (r.note ? '\n📝 ' + r.note : '');
 }
-async function tgSendPhotos(blobs, caption) {
-  const token = normText(S.tg.token), chat = normText(S.tg.chatId);
-  if (!token || !chat) throw new Error('Telegram sozlanmagan');
+async function tgSendPhotos(blobs, caption) { return tgEach(c => tgSendPhotos1(c, blobs, caption)); }
+async function tgSendPhotos1(chat, blobs, caption) {
+  const token = normText(S.tg.token);
   const fd = new FormData(); fd.append('chat_id', chat);
   let method;
   if (blobs.length === 1) { method = 'sendPhoto'; fd.append('photo', blobs[0], 'vitrina.jpg'); fd.append('caption', caption.slice(0, 1000)); }
@@ -2494,15 +2507,15 @@ async function tgApi(method, body) {
   }
   return j.result;
 }
-async function tgSend(text, btn) {
+async function tgSend(text, btn, ownerOnly) {
   const chat = normText(S.tg.chatId);
   if (!normText(S.tg.token) || !chat) { toast('Avval Sozlamalarda Bot Token va shaxsiy Chat ID ni kiriting', 'err'); switchTab('settings'); return false; }
   if (!normText(text)) { toast('Yuboriladigan matn bo\'sh', 'err'); return false; }
   const old = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Yuborilmoqda...'; }
   try {
-    for (const part of splitMsg(text)) await tgApi('sendMessage', { chat_id: chat, text: part, disable_web_page_preview: true });
-    toast('Telegramingizga yuborildi ✅', 'ok'); return true;
+    const n = await tgEach(async (c) => { for (const part of splitMsg(text)) await tgApi('sendMessage', { chat_id: c, text: part, disable_web_page_preview: true }); }, ownerOnly);
+    toast(n > 1 ? 'Telegramga yuborildi ✅ (' + n + ' kishiga)' : 'Telegramingizga yuborildi ✅', 'ok'); return true;
   } catch (e) { toast('❌ ' + e.message, 'err'); return false; }
   finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
 }
@@ -2664,15 +2677,15 @@ function svDetails(r) {
   if (!bad.length) return '';
   return 'Farqlar:\n' + bad.map(x => (x.d < 0 ? '🔴 ' : '🟡 ') + x.n + ': 1C ' + x.q + ' → ' + x.c + ' (' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + ')' + (x.note ? ' — ' + x.note : '') + (x.un ? ' [sanalmagan]' : '')).join('\n');
 }
-async function svSendTelegram(r) {
-  const token = normText(S.tg.token), chat = normText(S.tg.chatId);
-  if (!token || !chat) throw new Error('Telegram sozlanmagan (Sozlamalar → Shaxsiy Telegram)');
+async function svSendTelegram(r) { const blob = svXlsx(r); return tgEach(c => svSendTelegram1(c, r, blob)); }
+async function svSendTelegram1(chat, r, blob) {
+  const token = normText(S.tg.token);
   const fd = new FormData();
   fd.append('chat_id', chat);
   const cap = svCaption(r), det = svDetails(r);
   const full = cap + (det ? '\n' + det : '');
   fd.append('caption', full.length <= 1000 ? full : cap);
-  fd.append('document', svXlsx(r), svFileName(r));
+  fd.append('document', blob, svFileName(r));
   let resp;
   try { resp = await fetch('https://api.telegram.org/bot' + token + '/sendDocument', { method: 'POST', body: fd }); }
   catch (e) { throw new Error('Telegramga ulanib bo\'lmadi'); }
@@ -3177,9 +3190,9 @@ function repXlsx(list) {
   return new Blob([buildXlsx('Otchyot', X, [38, 17, 16, 30])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 function repFileName() { const n = repNow(); const from = $('repFrom').value, to = $('repTo').value; return 'otchyot_' + (from && to && from === to ? from : n.iso) + '_' + n.fn + '.xlsx'; }
-async function tgSendDoc(blob, fileName, caption) {
-  const token = normText(S.tg.token), chat = normText(S.tg.chatId);
-  if (!token || !chat) throw new Error('Telegram sozlanmagan (Sozlamalar → Shaxsiy Telegram)');
+async function tgSendDoc(blob, fileName, caption) { return tgEach(c => tgSendDoc1(c, blob, fileName, caption)); }
+async function tgSendDoc1(chat, blob, fileName, caption) {
+  const token = normText(S.tg.token);
   const fd = new FormData();
   fd.append('chat_id', chat);
   if (caption) fd.append('caption', caption.slice(0, 1000));
@@ -3262,6 +3275,7 @@ $('botOffBtn').addEventListener('click', async () => {
 });
 function loadSettings() {
   $('tgToken').value = S.tg.token || ''; $('tgChat').value = S.tg.chatId || '';
+  renderSubs();
   $('newUser').value = S.auth.user; $('newPass').value = ''; $('newPass2').value = '';
   renderRecKey();
   $('credCloud').classList.toggle('hidden', Cloud.mode !== 'cloud');
@@ -3271,7 +3285,65 @@ function loadSettings() {
   $('credLocal').classList.toggle('hidden', Cloud.mode === 'cloud');
   updateStoreBadge();
 }
-function readTgInputs() { S.tg = { token: normText($('tgToken').value), chatId: normText($('tgChat').value) }; save('tg'); }
+function readTgInputs() { S.tg = Object.assign({}, S.tg, { token: normText($('tgToken').value), chatId: normText($('tgChat').value) }); save('tg'); }
+/* ---- Bot foydalanuvchilari (ruxsat berilganlar) ---- */
+function tgSubs() { return Array.isArray(S.tg && S.tg.subs) ? S.tg.subs : []; }
+function tgChats(ownerOnly) {
+  const own = normText(S.tg.chatId); const out = own ? [own] : [];
+  if (!ownerOnly) tgSubs().forEach(x => { const id = normText(x.id); if (id && out.indexOf(id) < 0) out.push(id); });
+  return out;
+}
+// Har bir chatga yuboradi. Egasiga yetib bormasa xato; boshqalardan biri yetmasa — ogohlantirish.
+async function tgEach(fn, ownerOnly) {
+  const chats = tgChats(ownerOnly), fails = [];
+  if (!normText(S.tg.token) || !chats.length) throw new Error('Telegram sozlanmagan (Sozlamalar → Shaxsiy Telegram)');
+  for (const c of chats) { try { await fn(c); } catch (e) { fails.push({ c, e }); } }
+  if (fails.length && fails[0].c === chats[0]) throw fails[0].e;
+  if (fails.length) {
+    const nm = fails.map(f => { const x = tgSubs().find(s => normText(s.id) === f.c); return (x && x.name) || f.c; });
+    setTimeout(() => toast('⚠️ ' + nm.join(', ') + ' ga yetib bormadi (botga /start yozmagan yoki botni bloklagan bo\'lishi mumkin)', 'err'), 1200);
+  }
+  return chats.length - fails.length;
+}
+function renderSubs() {
+  const req = (Store.get('tgreq', []) || []).filter(r => r && r.id && !tgSubs().some(x => String(x.id) === String(r.id)) && String(r.id) !== normText(S.tg.chatId));
+  $('subsReq').innerHTML = req.length ? '<div class="alert warn" style="margin-bottom:8px"><b>Yangi so\'rovlar (' + req.length + '):</b>' + req.map(r =>
+    '<div class="row" style="margin-top:6px;align-items:center"><div style="flex:1 1 160px">👤 <b>' + esc(r.name || 'Noma\'lum') + '</b>' + (r.user ? ' @' + esc(r.user) : '') + ' <span class="mut">ID ' + esc(r.id) + (r.at ? ' · ' + esc(r.at) : '') + '</span></div>' +
+    '<button class="btn sm ok" data-subok="' + esc(r.id) + '" type="button">✅ Ruxsat berish</button><button class="btn sm sec" data-subno="' + esc(r.id) + '" type="button">✕</button></div>').join('') + '</div>' : '';
+  const l = tgSubs();
+  $('subsList').innerHTML = '<div class="mut" style="font-size:12.5px;margin-bottom:4px">Qabul qiluvchilar: <b>siz</b>' + (normText(S.tg.chatId) ? ' (ID ' + esc(normText(S.tg.chatId)) + ')' : '') + (l.length ? ' + ' + l.length + ' kishi' : '') + '</div>' +
+    l.map(x => '<div class="row" style="align-items:center;padding:6px 0;border-top:1px solid var(--line)"><div style="flex:1 1 160px">👤 <b>' + esc(x.name || 'Foydalanuvchi') + '</b> <span class="mut">ID ' + esc(x.id) + '</span></div><button class="btn sm sec" data-subdel="' + esc(x.id) + '" type="button">O\'chirish</button></div>').join('');
+}
+function subAdd(id, name) {
+  id = normText(id); if (!/^-?\d{1,20}$/.test(id)) { toast('Chat ID faqat raqamlardan iborat bo\'lishi kerak', 'err'); return false; }
+  if (id === normText(S.tg.chatId)) { toast('Bu sizning o\'z Chat ID ingiz', 'err'); return false; }
+  const subs = tgSubs().filter(x => String(x.id) !== id); subs.push({ id, name: normText(name) || 'Foydalanuvchi', at: fmtDate(todayISO()) });
+  S.tg = Object.assign({}, S.tg, { subs }); save('tg');
+  Store.set('tgreq', (Store.get('tgreq', []) || []).filter(r => String(r.id) !== id));
+  return true;
+}
+$('subsCard').addEventListener('click', async (e) => {
+  const ok = e.target.closest('[data-subok]'), no = e.target.closest('[data-subno]'), del = e.target.closest('[data-subdel]');
+  if (ok) {
+    const r = (Store.get('tgreq', []) || []).find(x => String(x.id) === ok.dataset.subok);
+    if (r && subAdd(r.id, r.name + (r.user ? ' @' + r.user : ''))) {
+      renderSubs(); toast('✅ Ruxsat berildi', 'ok');
+      try { await tgApi('sendMessage', { chat_id: r.id, text: '✅ JIZZAX SAVDO: sizga ruxsat berildi. Endi otchyot va xabarlar shu yerga keladi. /yordam — buyruqlar.' }); } catch (err) {}
+    }
+  } else if (no) {
+    Store.set('tgreq', (Store.get('tgreq', []) || []).filter(x => String(x.id) !== no.dataset.subno)); renderSubs();
+  } else if (del) {
+    const x = tgSubs().find(s => String(s.id) === del.dataset.subdel);
+    if (!confirm((x && x.name || 'Foydalanuvchi') + ' ro\'yxatdan o\'chirilsinmi? Unga boshqa xabar bormaydi.')) return;
+    S.tg = Object.assign({}, S.tg, { subs: tgSubs().filter(s => String(s.id) !== del.dataset.subdel) }); save('tg'); renderSubs();
+  }
+});
+$('subAddBtn').addEventListener('click', () => { if (subAdd($('subId').value, $('subName').value)) { $('subId').value = ''; $('subName').value = ''; renderSubs(); toast('Qo\'shildi ✅', 'ok'); } });
+$('subRefBtn').addEventListener('click', async (e) => {
+  if (Cloud.mode !== 'cloud') { renderSubs(); return; }
+  const b = e.currentTarget; b.disabled = true;
+  try { await Cloud.flush(); await Cloud.pull(); reloadStateFromStore(); renderSubs(); toast('Yangilandi', 'ok'); } catch (err) { toast('❌ ' + err.message, 'err'); } finally { b.disabled = false; }
+});
 $('tgSaveBtn').addEventListener('click', () => { readTgInputs(); showAlert($('tgStatus'), '✅ Telegram sozlamalari saqlandi.', 'ok'); });
 $('tgTestBtn').addEventListener('click', async (e) => {
   readTgInputs();
