@@ -2679,19 +2679,16 @@ function svDetails(r) {
 }
 async function svSendTelegram(r) { const blob = svXlsx(r); return tgEach(c => svSendTelegram1(c, r, blob)); }
 async function svSendTelegram1(chat, r, blob) {
+  // Faqat Excel fayl yuboriladi (matn/izohsiz). Sana-vaqt fayl nomida.
   const token = normText(S.tg.token);
   const fd = new FormData();
   fd.append('chat_id', chat);
-  const cap = svCaption(r), det = svDetails(r);
-  const full = cap + (det ? '\n' + det : '');
-  fd.append('caption', full.length <= 1000 ? full : cap);
   fd.append('document', blob, svFileName(r));
   let resp;
   try { resp = await fetch('https://api.telegram.org/bot' + token + '/sendDocument', { method: 'POST', body: fd }); }
   catch (e) { throw new Error('Telegramga ulanib bo\'lmadi'); }
   const j = await resp.json().catch(() => ({}));
   if (!j.ok) throw new Error(j.description || ('HTTP ' + resp.status));
-  if (full.length > 1000 && det) { for (const part of splitMsg(det)) await tgApi('sendMessage', { chat_id: chat, text: part }); }
 }
 $('svFinish').addEventListener('click', async (e) => {
   if (!SVD) { toast('Avval 1C qoldiq faylini yuklang', 'err'); return; }
