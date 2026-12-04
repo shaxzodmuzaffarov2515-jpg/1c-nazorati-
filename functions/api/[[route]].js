@@ -255,8 +255,24 @@ async function tgWebhook(request, env) {
   const text = String(msg.text || '');
   try {
     if (/^\/id\b/i.test(text)) { await botReply(tg, chatId, 'Chat ID: ' + chatId); return new Response('ok'); }
-    if (chatId !== String(tg.chatId).trim()) {
-      await botReply(tg, chatId, '⛔ Bu shaxsiy bot. Sizning chat ID: ' + chatId);
+    const owner = String(tg.chatId || '').trim();
+    const subs = Array.isArray(tg.subs) ? tg.subs : [];
+    const allowed = chatId === owner || subs.some((x) => String(x.id).trim() === chatId);
+    if (!allowed) {
+      // Ruxsatsiz foydalanuvchi: so'rov sifatida yoziladi, egasiga xabar boradi. Hech qanday ma'lumot berilmaydi.
+      if (msg.chat.type !== 'private') { return new Response('ok'); }
+      const req = (await getJSON(env, 'd:tgreq')) || [];
+      const f = msg.from || {};
+      const name = [f.first_name, f.last_name].filter(Boolean).join(' ') || 'Noma\'lum';
+      const isNew = !req.some((r) => String(r.id) === chatId);
+      if (isNew) {
+        const d = new Date(Date.now() + 5 * 3600000);
+        const at = String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+        req.push({ id: chatId, name, user: f.username || '', at });
+        await env.DB.put('d:tgreq', JSON.stringify(req.slice(-50)));
+        if (owner) { try { await botReply(tg, owner, '👤 Botga yangi foydalanuvchi yozdi: ' + name + (f.username ? ' (@' + f.username + ')' : '') + ', ID ' + chatId + '.\nRuxsat berish uchun: ilova → Sozlamalar → 👥 Bot foydalanuvchilari.'); } catch (e) {} }
+      }
+      await botReply(tg, chatId, '📨 So\'rovingiz bot egasiga yuborildi. Ruxsat berilgach, xabarlar shu yerga keladi.\nSizning ID: ' + chatId);
       return new Response('ok');
     }
     await botReply(tg, chatId, await botCommand(env, text));
